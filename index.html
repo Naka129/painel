@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aprovações do canal</title>
+<meta name="theme-color" content="#ff4a1c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a caixa de entrada de um produtor, rápida de usar no celular
+   IDEA o quadro de pautas de uma redação: cada item é um cartão com prazo e carimbo
+   PICTURE a faixa do topo com o contador do que espera você e o prazo mais próximo
+   COLOUR branco, tinta preta, vermelhão #ff4a1c para "espera você", verde para aprovado
+   TYPE Sofia Sans Condensed 800 + Instrument Sans
+   LAYOUT topo com contador; abaixo três grupos em coluna única de até 760px; no celular igual */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111,#f3efec);--mute:light-dark(#5f5a57,#b3aba6);--line:light-dark(#e4e0dd,#2f2925);--card:light-dark(#fff,#1b1512);--red:light-dark(#e63b12,#ff6a43);--redbg:light-dark(#ff4a1c,#ff4a1c);--ok:light-dark(#11804a,#4ccf8a);--tint:light-dark(#faf7f5,#1f1916)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--redbg);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:26px}
+.wrap{max-width:760px;margin:0 auto}
+.top h1{font:800 clamp(34px,6vw,52px)/1.02 "Sofia Sans Condensed",sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.top p{margin:0;font-size:16px;max-width:52ch}
+.count{display:flex;gap:28px;flex-wrap:wrap;margin-top:18px}
+.count div{display:flex;flex-direction:column}
+.count b{font:800 44px/1 "Sofia Sans Condensed",sans-serif}
+.count span{font-size:14px;opacity:.92}
+main{padding-block:24px 56px}
+h2{font-size:20px;font-weight:600;margin:28px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.list{display:flex;flex-direction:column;gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.item.wait{border-left:4px solid var(--red)}
+.head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.tag{font-size:13px;font-weight:600;color:var(--mute)}
+.due{font-size:13px;color:var(--red);font-weight:600;white-space:nowrap}
+.due.ok{color:var(--ok)}
+.item h3{font:800 24px/1.1 "Sofia Sans Condensed",sans-serif;margin:6px 0 4px;letter-spacing:-.01em}
+.hook{margin:0 0 8px}
+details{margin:6px 0 10px}
+summary{cursor:pointer;color:var(--mute);font-size:14px}
+.script{white-space:pre-wrap;background:var(--tint);border-radius:8px;padding:12px;font-size:15px;max-height:420px;overflow:auto;overflow-wrap:anywhere;margin-top:8px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);color:var(--ink);min-height:84px;margin:8px 0}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.note b{color:var(--ink);font-weight:600}
+a{color:var(--red)}
+.empty{color:var(--mute);font-size:15px;padding:14px;border:1px dashed var(--line);border-radius:10px}
+.err{color:var(--red);font-size:14px}
+.now{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:10px;padding:16px}
+.now.stale{border-left-color:var(--red)}
+.steps{display:flex;gap:6px;margin:12px 0 8px;flex-wrap:wrap}
+.step{flex:1 1 0;min-width:70px;font-size:12px;text-align:center;color:var(--mute)}
+.step i{display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:5px}
+.step.done i{background:var(--ok)}
+.step.cur{color:var(--ink);font-weight:600}
+.step.cur i{background:var(--red);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+@media(prefers-reduced-motion:reduce){.step.cur i{animation:none}}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0}
+.bar>div{height:100%;background:var(--red);border-radius:5px}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.meta b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.auto{font-size:14px;color:var(--mute);margin:0 0 12px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head><body>
+
+<header class="top band">
+  <div class="wrap">
+    <h1>Aprovações do canal</h1>
+    <p>Aprove, peça ajuste ou descarte. Se você não responder, a produção segue sozinha quando o prazo acaba.</p>
+    <div class="count">
+      <div><b id="nEspera">—</b><span>esperam você</span></div>
+      <div><b id="nProd">—</b><span>em produção</span></div>
+      <div><b id="nPub">—</b><span>publicados</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="band" id="login" hidden>
+  <div class="wrap">
+    <h2>Entrar</h2>
+    <p class="sub">Digite seu e-mail. Você recebe um link para entrar, sem senha.</p>
+    <form id="fLogin" class="btns"><input id="email" type="email" required placeholder="seu@email.com" autocomplete="email" style="flex:1;min-width:220px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"><button class="go" type="submit">Enviar link</button></form>
+    <p class="note" id="lmsg" hidden></p>
+  </div>
+</main>
+<main class="band" id="app" hidden>
+  <div class="wrap">
+    <p class="err" id="erro" hidden></p>
+    <h2 id="agora">Rodando agora</h2>
+    <p class="auto">A produção confere a fila de hora em hora e os roteiros são repostos a cada 2 horas, na nuvem, mesmo com seu computador desligado.</p>
+    <div class="list" id="lAgora"></div>
+    <h2 id="espera">Esperando você</h2>
+    <p class="sub">Roteiros e vídeos prontos. O prazo mostra quando sigo sem resposta.</p>
+    <div class="list" id="lEspera"></div>
+    <h2 id="producao">Em produção</h2>
+    <p class="sub">Já aprovados (por você ou pelo prazo). Ainda dá para segurar um vídeo antes de publicar.</p>
+    <div class="list" id="lProd"></div>
+    <h2 id="publicados">Publicados e descartados</h2>
+    <div class="list" id="lFim"></div>
+    <p class="note" style="margin-top:28px"><button id="sair" type="button">Sair</button></p>
+  </div>
+</main>
+
+<script>
+{
+  const PRAZO_H = {roteiro: 4, video: 24};
+  const ETAPA = {pendente: 'roteiro', video_pronto: 'video'};
+  const rotulo = {pendente: 'Roteiro', video_pronto: 'Vídeo pronto', aprovado: 'Roteiro aprovado', em_producao: 'Produzindo', video_aprovado: 'Vídeo aprovado', agendado: 'Agendado', publicado: 'Publicado', descartado: 'Descartado', ajuste: 'Ajuste pedido'};
+  const tipoTxt = {longo: 'Vídeo longo', short: 'Short avulso', short_longo: 'Short do longo'};
+  const sb = supabase.createClient('https://vgeogdqrnkobwpmxecnu.supabase.co', 'sb_publishable_FwFTW1o35Mlt_tFn8JPrZA_Iu2lGFSY');
+  let docs = [], podeEscrever = false;
+  const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+  const fmtData = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}); };
+
+  function prazo(d) {
+    const etapa = ETAPA[d.status]; if (!etapa) return null;
+    const base = new Date(d.desde || d.criadoEm); if (isNaN(base)) return null;
+    return new Date(base.getTime() + PRAZO_H[etapa] * 3600e3);
+  }
+
+  async function decidir(d, acao, nota) {
+    const agora = new Date().toISOString();
+    const novo = {roteiro: {aprovar: 'aprovado', ajustar: 'ajuste', descartar: 'descartado'}, video: {aprovar: 'video_aprovado', ajustar: 'ajuste', descartar: 'descartado'}}[ETAPA[d.status]][acao];
+    const patch = {status: novo, decididoEm: agora, decididoPor: 'naka'};
+    if (nota) patch.nota = nota;
+    try {
+      const {data: row, error: e1} = await sb.from('fila').select('data').eq('id', d.id).single();
+      if (e1) throw e1;
+      const {error: e2} = await sb.from('fila').update({data: {...row.data, ...patch}, updated_at: agora}).eq('id', d.id);
+      if (e2) throw e2;
+      await carregar();
+    } catch (e) { const x = document.getElementById('erro'); x.hidden = false; x.textContent = 'Não foi possível salvar: ' + (e && e.message || 'erro'); }
+  }
+
+  function cartao(d) {
+    const c = el('div', 'item');
+    const esperando = !!ETAPA[d.status];
+    if (esperando) c.classList.add('wait');
+    const h = el('div', 'head');
+    h.append(el('span', 'tag', (tipoTxt[d.tipo] || 'Item') + ' · ' + (rotulo[d.status] || d.status)));
+    const p = prazo(d);
+    if (p) {
+      const falta = p - Date.now();
+      const due = el('span', 'due');
+      if (falta > 0) { const hh = Math.floor(falta / 3600e3), mm = Math.round(falta % 3600e3 / 60e3); due.textContent = 'sigo sozinho em ' + (hh ? hh + ' h ' : '') + mm + ' min'; }
+      else { due.textContent = 'prazo vencido: sigo na próxima rodada'; }
+      h.append(due);
+    } else if (d.publicarEm) { const due = el('span', 'due ok', 'publica ' + fmtData(d.publicarEm)); h.append(due); }
+    c.append(h, el('h3', null, d.titulo || 'Sem título'));
+    if (d.gancho) c.append(el('p', 'hook', d.gancho));
+    if (d.link && /^https:\/\//.test(d.link)) {
+      const a = el('a', null, 'Assistir no YouTube (não listado)'); a.href = d.link; a.target = '_blank'; a.rel = 'noopener';
+      const pp = el('p', 'hook'); pp.append(a); c.append(pp);
+    }
+    if (d.roteiro) { const det = el('details'); det.append(el('summary', null, 'Ler roteiro' + (d.palavras ? ' (' + d.palavras + ' palavras)' : '')), el('div', 'script', d.roteiro)); c.append(det); }
+    if (d.fontes) { const det = el('details'); det.append(el('summary', null, 'Fontes'), el('div', 'script', d.fontes)); c.append(det); }
+    if (d.pacote) { const det = el('details'); det.append(el('summary', null, 'Títulos, thumbs e descrição'), el('div', 'script', d.pacote)); c.append(det); }
+    if (d.nota) { const n = el('p', 'note'); n.append(el('b', null, 'Seu pedido: '), document.createTextNode(d.nota)); c.append(n); }
+    if (d.resposta) { const n = el('p', 'note'); n.append(el('b', null, 'Claude: '), document.createTextNode(d.resposta)); c.append(n); }
+    if (esperando && podeEscrever) {
+      const b = el('div', 'btns');
+      const ok = el('button', 'go', ETAPA[d.status] === 'video' ? 'Aprovar publicação' : 'Aprovar');
+      const aj = el('button', null, 'Pedir ajuste');
+      const ds = el('button', null, 'Descartar');
+      const ta = el('textarea'); ta.placeholder = 'O que mudar? (ex.: troque a abertura, use outro tema)'; ta.hidden = true; ta.id = 'nota-' + d.id;
+      const env = el('button', 'go', 'Enviar ajuste'); env.hidden = true;
+      ok.onclick = () => { ok.disabled = true; decidir(d, 'aprovar'); };
+      aj.onclick = () => { ta.hidden = !ta.hidden; env.hidden = ta.hidden; if (!ta.hidden) ta.focus(); };
+      env.onclick = () => { if (!ta.value.trim()) { ta.focus(); return; } env.disabled = true; decidir(d, 'ajustar', ta.value.trim()); };
+      let confirmar = false;
+      ds.onclick = () => { if (!confirmar) { confirmar = true; ds.textContent = 'Confirmar descarte'; return; } ds.disabled = true; decidir(d, 'descartar'); };
+      b.append(ok, aj, ds); c.append(b, ta);
+      const b2 = el('div', 'btns'); b2.append(env); c.append(b2);
+    }
+    if (d.criadoEm) c.append(el('p', 'note', 'Criado em ' + fmtData(d.criadoEm)));
+    return c;
+  }
+
+  let status = [];
+  const haMin = (iso) => { const m = Math.round((Date.now() - new Date(iso)) / 60e3); return isNaN(m) ? '' : m < 1 ? 'agora' : m < 60 ? 'há ' + m + ' min' : 'há ' + Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
+  function cartaoAgora(st) {
+    const c = el('div', 'now');
+    const velho = Date.now() - new Date(st.atualizadoEm) > 3 * 3600e3;
+    if (velho) c.classList.add('stale');
+    const h = el('div', 'head');
+    h.append(el('span', 'tag', (tipoTxt[st.tipo] || 'Produção') + ' · ' + (st.tarefa || 'Produção')), el('span', 'due ok', 'atualizado ' + haMin(st.atualizadoEm)));
+    c.append(h, el('h3', null, st.titulo || ''));
+    const passos = Array.isArray(st.passos) ? st.passos : [];
+    const cur = +st.etapaAtual || 0;
+    const sw = el('div', 'steps');
+    passos.forEach((nome, i) => { const s1 = el('div', 'step' + (i < cur ? ' done' : i === cur ? ' cur' : '')); s1.append(el('i'), document.createTextNode(String(nome))); sw.append(s1); });
+    c.append(sw);
+    const ini = new Date(st.inicioEtapa), fim = new Date(st.previsaoEtapa);
+    if (!isNaN(ini) && !isNaN(fim) && fim > ini) {
+      const pct = Math.max(0.02, Math.min(0.98, (Date.now() - ini) / (fim - ini)));
+      const bar = el('div', 'bar'); const fill = el('div'); fill.style.width = (pct * 100).toFixed(0) + '%'; bar.append(fill); c.append(bar);
+      const m = el('div', 'meta'); const l = el('span'); l.append(el('b', null, (passos[cur] || 'Etapa')), document.createTextNode(' · ' + (st.detalhe || '')));
+      const r = el('span'); r.append(document.createTextNode('previsão '), el('b', null, fim.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})));
+      m.append(l, r); c.append(m);
+    } else if (st.detalhe) c.append(el('p', 'note', st.detalhe));
+    if (velho) c.append(el('p', 'note', 'Sem atualização há mais de 3 horas. Se travou, a tarefa devolve o roteiro para a fila.'));
+    return c;
+  }
+  function render() {
+    const ativos = status.filter((x) => x.ativo);
+    const lA = document.getElementById('lAgora');
+    lA.replaceChildren(...(ativos.length ? ativos.map(cartaoAgora) : [el('div', 'empty', 'Nada rodando agora. A próxima conferência da fila acontece no começo da próxima hora.')]));
+    const espera = docs.filter((d) => ETAPA[d.status]);
+    const prod = docs.filter((d) => ['aprovado', 'em_producao', 'video_aprovado', 'agendado', 'ajuste'].includes(d.status));
+    const fim = docs.filter((d) => ['publicado', 'descartado'].includes(d.status)).slice(0, 20);
+    espera.sort((a, b) => (prazo(a) || 0) - (prazo(b) || 0));
+    document.getElementById('nEspera').textContent = espera.length;
+    document.getElementById('nProd').textContent = prod.length;
+    document.getElementById('nPub').textContent = docs.filter((d) => d.status === 'publicado').length;
+    const put = (id, arr, vazio) => { const l = document.getElementById(id); l.replaceChildren(...(arr.length ? arr.map(cartao) : [el('div', 'empty', vazio)])); };
+    put('lEspera', espera, 'Nada esperando você agora. Novos roteiros chegam na próxima rodada.');
+    put('lProd', prod, 'Nada em produção.');
+    put('lFim', fim, 'Nada publicado por aqui ainda.');
+  }
+
+  async function carregar() {
+    const [f, st] = await Promise.all([sb.from('fila').select('id,data'), sb.from('status').select('id,data')]);
+    if (f.error) { const x = document.getElementById('erro'); x.hidden = false; x.textContent = 'Não foi possível carregar a fila: ' + f.error.message; return; }
+    document.getElementById('erro').hidden = true;
+    docs = (f.data || []).map((r) => ({id: r.id, ...r.data})).sort((a, b) => String(b.criadoEm || '').localeCompare(String(a.criadoEm || '')));
+    status = (st.data || []).map((r) => ({id: r.id, ...r.data}));
+    render();
+  }
+  async function iniciar() {
+    const {data: {session}} = await sb.auth.getSession();
+    const login = document.getElementById('login'), app = document.getElementById('app');
+    if (!session) { login.hidden = false; app.hidden = true; return; }
+    login.hidden = true; app.hidden = false; podeEscrever = true;
+    await carregar();
+    setInterval(carregar, 30e3);
+    setInterval(render, 60e3);
+  }
+  document.getElementById('fLogin').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const email = document.getElementById('email').value.trim(); const msg = document.getElementById('lmsg');
+    const {error} = await sb.auth.signInWithOtp({email, options: {emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true}});
+    msg.hidden = false; msg.textContent = error ? 'Erro: ' + error.message : 'Link enviado. Abra o e-mail neste aparelho e toque no link.';
+  });
+  document.getElementById('sair').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
+  sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN') iniciar(); });
+  iniciar();
+}
+</script>
+</body></html>
