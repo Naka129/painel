@@ -8,55 +8,61 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: a caixa de entrada de um produtor, rápida de usar no celular
-   IDEA o quadro de pautas de uma redação: cada item é um cartão com prazo e carimbo
-   PICTURE a faixa do topo com o contador do que espera você e o prazo mais próximo
-   COLOUR branco, tinta preta, vermelhão #ff4a1c para "espera você", verde para aprovado
-   TYPE Sofia Sans Condensed 800 + Instrument Sans
-   LAYOUT topo com contador; abaixo três grupos em coluna única de até 760px; no celular igual */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111,#f3efec);--mute:light-dark(#5f5a57,#b3aba6);--line:light-dark(#e4e0dd,#2f2925);--card:light-dark(#fff,#1b1512);--red:light-dark(#e63b12,#ff6a43);--redbg:light-dark(#ff4a1c,#ff4a1c);--ok:light-dark(#11804a,#4ccf8a);--tint:light-dark(#faf7f5,#1f1916)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111,#f3efec);--mute:light-dark(#5f5a57,#b3aba6);--line:light-dark(#e4e0dd,#2f2925);--card:light-dark(#fff,#1b1512);--red:light-dark(#e63b12,#ff6a43);--redbg:#ff4a1c;--ok:light-dark(#11804a,#4ccf8a);--blue:light-dark(#2257d6,#7aa2ff);--tint:light-dark(#faf7f5,#1f1916)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
 .band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.top{background:var(--redbg);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:26px}
-.wrap{max-width:760px;margin:0 auto}
-.top h1{font:800 clamp(34px,6vw,52px)/1.02 "Sofia Sans Condensed",sans-serif;letter-spacing:-.02em;margin:0 0 6px}
-.top p{margin:0;font-size:16px;max-width:52ch}
-.count{display:flex;gap:28px;flex-wrap:wrap;margin-top:18px}
+.wrap{max-width:820px;margin:0 auto}
+.top{background:var(--redbg);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:18px}
+.top h1{font:800 clamp(30px,6vw,46px)/1.02 "Sofia Sans Condensed",sans-serif;letter-spacing:-.02em;margin:0}
+.count{display:flex;gap:22px;flex-wrap:wrap;margin-top:14px}
 .count div{display:flex;flex-direction:column}
-.count b{font:800 44px/1 "Sofia Sans Condensed",sans-serif}
-.count span{font-size:14px;opacity:.92}
-main{padding-block:24px 56px}
-h2{font-size:20px;font-weight:600;margin:28px 0 4px}
+.count b{font:800 36px/1 "Sofia Sans Condensed",sans-serif}
+.count span{font-size:13px;opacity:.92}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tabs button{flex:0 0 auto;font:inherit;font-size:15px;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;padding:12px 12px 9px;color:var(--mute);cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--redbg)}
+.tabs button i{font-style:normal;background:var(--redbg);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;margin-left:6px}
+main{padding-block:18px 56px}
+h2{font-size:20px;font-weight:600;margin:22px 0 4px}
 .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
 .list{display:flex;flex-direction:column;gap:12px}
-.item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
 .item.wait{border-left:4px solid var(--red)}
+.item.vid{border-left:4px solid var(--blue)}
+.item.sch{border-left:4px solid var(--ok)}
 .head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
 .tag{font-size:13px;font-weight:600;color:var(--mute)}
 .due{font-size:13px;color:var(--red);font-weight:600;white-space:nowrap}
 .due.ok{color:var(--ok)}
-.item h3{font:800 24px/1.1 "Sofia Sans Condensed",sans-serif;margin:6px 0 4px;letter-spacing:-.01em}
+.item h3{font:800 23px/1.12 "Sofia Sans Condensed",sans-serif;margin:6px 0 4px;letter-spacing:-.01em}
 .hook{margin:0 0 8px}
 details{margin:6px 0 10px}
 summary{cursor:pointer;color:var(--mute);font-size:14px}
 .script{white-space:pre-wrap;background:var(--tint);border-radius:8px;padding:12px;font-size:15px;max-height:420px;overflow:auto;overflow-wrap:anywhere;margin-top:8px}
-.btns{display:flex;gap:8px;flex-wrap:wrap}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:10px 0}
+.player{background:var(--tint);border-radius:10px;padding:8px}
+.player video{width:100%;max-height:520px;border-radius:8px;background:#000;display:block}
+.player .pt{font-weight:600;font-size:14px;margin:8px 2px 2px}
+.player .pk{font-size:13px;color:var(--mute);margin:0 2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button:disabled{opacity:.5;cursor:default}
-textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);color:var(--ink);min-height:84px;margin:8px 0}
+textarea,input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);color:var(--ink)}
+textarea{width:100%;min-height:84px;margin:8px 0}
+.when{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px;font-size:14px;color:var(--mute)}
 .note{font-size:14px;color:var(--mute);margin:8px 0 0}
 .note b{color:var(--ink);font-weight:600}
 a{color:var(--red)}
 .empty{color:var(--mute);font-size:15px;padding:14px;border:1px dashed var(--line);border-radius:10px}
 .err{color:var(--red);font-size:14px}
-.now{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:10px;padding:16px}
+.now{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:12px;padding:16px}
 .now.stale{border-left-color:var(--red)}
 .steps{display:flex;gap:6px;margin:12px 0 8px;flex-wrap:wrap}
-.step{flex:1 1 0;min-width:70px;font-size:12px;text-align:center;color:var(--mute)}
+.step{flex:1 1 0;min-width:64px;font-size:12px;text-align:center;color:var(--mute)}
 .step i{display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:5px}
 .step.done i{background:var(--ok)}
 .step.cur{color:var(--ink);font-weight:600}
@@ -67,231 +73,270 @@ a{color:var(--red)}
 .bar>div{height:100%;background:var(--red);border-radius:5px}
 .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
 .meta b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-.auto{font-size:14px;color:var(--mute);margin:0 0 12px}
+.day{font-size:13px;font-weight:600;color:var(--mute);margin:16px 0 6px;text-transform:capitalize}
+.form{display:flex;flex-direction:column;gap:10px;max-width:420px}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head><body>
+<header class="top band"><div class="wrap">
+  <h1>Aprovações do canal</h1>
+  <div class="count">
+    <div><b id="cRot">—</b><span>roteiros p/ aprovar</span></div>
+    <div><b id="cVid">—</b><span>vídeos p/ aprovar</span></div>
+    <div><b id="cAg">—</b><span>agendados</span></div>
+    <div><b id="cPub">—</b><span>publicados</span></div>
+  </div>
+</div></header>
 
-<header class="top band">
-  <div class="wrap">
-    <h1>Aprovações do canal</h1>
-    <p>Aprove, peça ajuste ou descarte. Se você não responder, a produção segue sozinha quando o prazo acaba.</p>
-    <div class="count">
-      <div><b id="nEspera">—</b><span>esperam você</span></div>
-      <div><b id="nProd">—</b><span>em produção</span></div>
-      <div><b id="nPub">—</b><span>publicados</span></div>
-    </div>
-  </div>
-</header>
+<main class="band" id="login" hidden><div class="wrap">
+  <h2>Entrar</h2>
+  <p class="sub">Entre com seu e-mail e senha. O app fica conectado depois disso.</p>
+  <form id="fLogin" class="form">
+    <input id="email" type="email" required placeholder="seu@email.com" autocomplete="email">
+    <input id="senha" type="password" required placeholder="senha" autocomplete="current-password">
+    <button class="go" type="submit">Entrar</button>
+  </form>
+  <p class="note"><button id="criar" type="button">Esqueceu a senha? Receber link para definir outra</button></p>
+  <p class="note" id="lmsg" hidden></p>
+</div></main>
 
-<main class="band" id="login" hidden>
-  <div class="wrap">
-    <h2>Entrar</h2>
-    <p class="sub">Entre com seu e-mail e senha. O app fica conectado depois disso.</p>
-    <form id="fLogin" style="display:flex;flex-direction:column;gap:10px;max-width:420px">
-      <input id="email" type="email" required placeholder="seu@email.com" autocomplete="email" style="flex:1;min-width:200px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">
-      <input id="senha" type="password" required placeholder="senha" autocomplete="current-password" style="flex:1;min-width:200px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">
-      <button class="go" type="submit">Entrar</button>
-    </form>
-    <p class="note"><button id="criar" type="button">Primeira vez ou esqueceu a senha? Receber link para definir a senha</button></p>
-    <p class="note" id="lmsg" hidden></p>
-  </div>
-</main>
-<main class="band" id="novaSenha" hidden>
-  <div class="wrap">
-    <h2>Defina sua senha</h2>
-    <p class="sub">Escolha uma senha (mínimo de 8 caracteres). Depois entre com ela no app da tela inicial.</p>
-    <form id="fSenha" style="display:flex;flex-direction:column;gap:10px;max-width:420px">
-      <input id="senha1" type="password" required minlength="8" placeholder="nova senha" autocomplete="new-password" style="flex:1;min-width:200px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">
-      <button class="go" type="submit">Salvar senha</button>
-    </form>
-    <p class="note" id="smsg" hidden></p>
-  </div>
-</main>
-<main class="band" id="app" hidden>
-  <div class="wrap">
+<main class="band" id="novaSenha" hidden><div class="wrap">
+  <h2>Defina sua senha</h2>
+  <form id="fSenha" class="form"><input id="senha1" type="password" required minlength="8" placeholder="nova senha (mínimo 8)" autocomplete="new-password"><button class="go" type="submit">Salvar senha</button></form>
+  <p class="note" id="smsg" hidden></p>
+</div></main>
+
+<div id="app" hidden>
+  <nav class="tabs band"><div class="wrap" role="tablist">
+    <button role="tab" data-tab="tVid" aria-selected="true">Vídeos prontos<i id="bVid" hidden></i></button>
+    <button role="tab" data-tab="tRot" aria-selected="false">Roteiros<i id="bRot" hidden></i></button>
+    <button role="tab" data-tab="tProd" aria-selected="false">Produção</button>
+    <button role="tab" data-tab="tAg" aria-selected="false">Agenda</button>
+    <button role="tab" data-tab="tHist" aria-selected="false">Histórico</button>
+  </div></nav>
+  <main class="band"><div class="wrap">
     <p class="err" id="erro" hidden></p>
-    <h2 id="agora">Rodando agora</h2>
-    <p class="auto">A produção confere a fila de hora em hora e os roteiros são repostos a cada 2 horas, na nuvem, mesmo com seu computador desligado.</p>
-    <div class="list" id="lAgora"></div>
-    <h2 id="espera">Esperando você</h2>
-    <p class="sub">Roteiros e vídeos prontos. O prazo mostra quando sigo sem resposta.</p>
-    <div class="list" id="lEspera"></div>
-    <h2 id="producao">Em produção</h2>
-    <p class="sub">Já aprovados (por você ou pelo prazo). Ainda dá para segurar um vídeo antes de publicar.</p>
-    <div class="list" id="lProd"></div>
-    <h2 id="publicados">Publicados e descartados</h2>
-    <div class="list" id="lFim"></div>
+    <section id="tVid">
+      <h2>Vídeos prontos para aprovar</h2>
+      <p class="sub">Assista aqui, ajuste a data e a hora se quiser e aprove. A publicação no YouTube acontece sozinha no horário escolhido.</p>
+      <div class="list" id="lVid"></div>
+    </section>
+    <section id="tRot" hidden>
+      <h2>Roteiros para aprovar</h2>
+      <p class="sub">Se você não responder, a produção segue com o roteiro depois de 4 horas.</p>
+      <div class="list" id="lRot"></div>
+    </section>
+    <section id="tProd" hidden>
+      <h2>Rodando agora</h2>
+      <p class="sub">A produção confere a fila de hora em hora e os roteiros são repostos a cada 2 horas, na nuvem.</p>
+      <div class="list" id="lAgora"></div>
+      <h2>Na fila de produção</h2>
+      <p class="sub">Roteiros aprovados esperando a vez, em ordem.</p>
+      <div class="list" id="lFila"></div>
+    </section>
+    <section id="tAg" hidden>
+      <h2>Agenda de publicação</h2>
+      <p class="sub">Horários de Manaus.</p>
+      <div id="lAg"></div>
+    </section>
+    <section id="tHist" hidden>
+      <h2>Publicados</h2>
+      <div class="list" id="lPub"></div>
+      <h2>Descartados</h2>
+      <div class="list" id="lDesc"></div>
+    </section>
     <p class="note" style="margin-top:28px"><button id="sair" type="button">Sair</button></p>
-  </div>
-</main>
+  </div></main>
+</div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-  const PRAZO_H = {roteiro: 4, video: 24};
-  const ETAPA = {pendente: 'roteiro', video_pronto: 'video'};
-  const rotulo = {pendente: 'Roteiro', video_pronto: 'Vídeo pronto', aprovado: 'Roteiro aprovado', em_producao: 'Produzindo', video_aprovado: 'Vídeo aprovado', agendado: 'Agendado', publicado: 'Publicado', descartado: 'Descartado', ajuste: 'Ajuste pedido'};
-  const tipoTxt = {longo: 'Vídeo longo', short: 'Short avulso', short_longo: 'Short do longo'};
   const sb = supabase.createClient('https://vgeogdqrnkobwpmxecnu.supabase.co', 'sb_publishable_FwFTW1o35Mlt_tFn8JPrZA_Iu2lGFSY', {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'bl-painel-auth'}});
   const veioRecuperar = /type=recovery/.test(location.hash);
-  let docs = [], podeEscrever = false;
+  const tipoTxt = {longo: 'Vídeo longo', short: 'Short avulso'};
+  let docs = [], status = [];
+  const $ = (id) => document.getElementById(id);
   const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
-  const fmtData = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}); };
+  const fmt = (iso, o) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR', o || {weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}); };
+  const haMin = (iso) => { const m = Math.round((Date.now() - new Date(iso)) / 60e3); return isNaN(m) ? '' : m < 1 ? 'agora' : m < 60 ? 'há ' + m + ' min' : 'há ' + Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
+  const okUrl = (u) => typeof u === 'string' && /^https:\/\//.test(u);
+  const pad = (n) => String(n).padStart(2, '0');
+  const paraInput = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  const erro = (t) => { const x = $('erro'); x.hidden = !t; x.textContent = t || ''; };
 
-  function prazo(d) {
-    const etapa = ETAPA[d.status]; if (!etapa) return null;
-    const base = new Date(d.desde || d.criadoEm); if (isNaN(base)) return null;
-    return new Date(base.getTime() + PRAZO_H[etapa] * 3600e3);
+  // horário sugerido: o da produção ou o próximo slot (longo 17h, short 13h em Manaus) a pelo menos 2 h
+  function sugestao(d) {
+    const s = new Date(d.sugestaoHorario || ''); if (!isNaN(s) && s - Date.now() > 3600e3) return s;
+    const h = d.tipo === 'longo' ? 17 : 13; const t = new Date(); t.setMinutes(0, 0, 0); t.setHours(h);
+    while (t - Date.now() < 2 * 3600e3) t.setDate(t.getDate() + 1);
+    return t;
   }
 
-  async function decidir(d, acao, nota) {
-    const agora = new Date().toISOString();
-    const novo = {roteiro: {aprovar: 'aprovado', ajustar: 'ajuste', descartar: 'descartado'}, video: {aprovar: 'video_aprovado', ajustar: 'ajuste', descartar: 'descartado'}}[ETAPA[d.status]][acao];
-    const patch = {status: novo, decididoEm: agora, decididoPor: 'naka'};
-    if (nota) patch.nota = nota;
+  async function salvar(id, patch) {
     try {
-      const {data: row, error: e1} = await sb.from('fila').select('data').eq('id', d.id).single();
-      if (e1) throw e1;
-      const {error: e2} = await sb.from('fila').update({data: {...row.data, ...patch}, updated_at: agora}).eq('id', d.id);
-      if (e2) throw e2;
+      const {data: row, error: e1} = await sb.from('fila').select('data').eq('id', id).single(); if (e1) throw e1;
+      const {error: e2} = await sb.from('fila').update({data: {...row.data, ...patch}, updated_at: new Date().toISOString()}).eq('id', id); if (e2) throw e2;
       await carregar();
-    } catch (e) { const x = document.getElementById('erro'); x.hidden = false; x.textContent = 'Não foi possível salvar: ' + (e && e.message || 'erro'); }
+    } catch (e) { erro('Não foi possível salvar: ' + (e && e.message || 'erro')); }
   }
 
-  function cartao(d) {
-    const c = el('div', 'item');
-    const esperando = !!ETAPA[d.status];
-    if (esperando) c.classList.add('wait');
-    const h = el('div', 'head');
-    h.append(el('span', 'tag', (tipoTxt[d.tipo] || 'Item') + ' · ' + (rotulo[d.status] || d.status)));
-    const p = prazo(d);
-    if (p) {
-      const falta = p - Date.now();
-      const due = el('span', 'due');
-      if (falta > 0) { const hh = Math.floor(falta / 3600e3), mm = Math.round(falta % 3600e3 / 60e3); due.textContent = 'sigo sozinho em ' + (hh ? hh + ' h ' : '') + mm + ' min'; }
-      else { due.textContent = 'prazo vencido: sigo na próxima rodada'; }
-      h.append(due);
-    } else if (d.publicarEm) { const due = el('span', 'due ok', 'publica ' + fmtData(d.publicarEm)); h.append(due); }
-    c.append(h, el('h3', null, d.titulo || 'Sem título'));
-    if (d.gancho) c.append(el('p', 'hook', d.gancho));
-    if (d.link && /^https:\/\//.test(d.link)) {
-      const a = el('a', null, 'Assistir no YouTube (não listado)'); a.href = d.link; a.target = '_blank'; a.rel = 'noopener';
-      const pp = el('p', 'hook'); pp.append(a); c.append(pp);
-    }
-    if (d.roteiro) { const det = el('details'); det.append(el('summary', null, 'Ler roteiro' + (d.palavras ? ' (' + d.palavras + ' palavras)' : '')), el('div', 'script', d.roteiro)); c.append(det); }
-    if (d.fontes) { const det = el('details'); det.append(el('summary', null, 'Fontes'), el('div', 'script', d.fontes)); c.append(det); }
-    if (d.pacote) { const det = el('details'); det.append(el('summary', null, 'Títulos, thumbs e descrição'), el('div', 'script', d.pacote)); c.append(det); }
+  function textoDetalhes(c, titulo, txt) { if (!txt) return; const det = el('details'); det.append(el('summary', null, titulo), el('div', 'script', txt)); c.append(det); }
+  function rodape(c, d) {
     if (d.nota) { const n = el('p', 'note'); n.append(el('b', null, 'Seu pedido: '), document.createTextNode(d.nota)); c.append(n); }
     if (d.resposta) { const n = el('p', 'note'); n.append(el('b', null, 'Claude: '), document.createTextNode(d.resposta)); c.append(n); }
-    if (esperando && podeEscrever) {
-      const b = el('div', 'btns');
-      const ok = el('button', 'go', ETAPA[d.status] === 'video' ? 'Aprovar publicação' : 'Aprovar');
-      const aj = el('button', null, 'Pedir ajuste');
-      const ds = el('button', null, 'Descartar');
-      const ta = el('textarea'); ta.placeholder = 'O que mudar? (ex.: troque a abertura, use outro tema)'; ta.hidden = true; ta.id = 'nota-' + d.id;
-      const env = el('button', 'go', 'Enviar ajuste'); env.hidden = true;
-      ok.onclick = () => { ok.disabled = true; decidir(d, 'aprovar'); };
-      aj.onclick = () => { ta.hidden = !ta.hidden; env.hidden = ta.hidden; if (!ta.hidden) ta.focus(); };
-      env.onclick = () => { if (!ta.value.trim()) { ta.focus(); return; } env.disabled = true; decidir(d, 'ajustar', ta.value.trim()); };
-      let confirmar = false;
-      ds.onclick = () => { if (!confirmar) { confirmar = true; ds.textContent = 'Confirmar descarte'; return; } ds.disabled = true; decidir(d, 'descartar'); };
-      b.append(ok, aj, ds); c.append(b, ta);
-      const b2 = el('div', 'btns'); b2.append(env); c.append(b2);
+  }
+  function botoesAjuste(c, d, aprovarTxt, aoAprovar) {
+    const b = el('div', 'btns'); const ok = el('button', 'go', aprovarTxt); const aj = el('button', null, 'Pedir ajuste'); const ds = el('button', null, 'Descartar');
+    const ta = el('textarea'); ta.placeholder = 'O que mudar?'; ta.hidden = true; ta.id = 'nota-' + d.id;
+    const env = el('button', 'go', 'Enviar ajuste'); env.hidden = true;
+    ok.onclick = () => { ok.disabled = true; aoAprovar(); };
+    aj.onclick = () => { ta.hidden = !ta.hidden; env.hidden = ta.hidden; if (!ta.hidden) ta.focus(); };
+    env.onclick = () => { if (!ta.value.trim()) { ta.focus(); return; } env.disabled = true; salvar(d.id, {status: 'ajuste', nota: ta.value.trim(), decididoEm: new Date().toISOString(), resposta: null}); };
+    let conf = false; ds.onclick = () => { if (!conf) { conf = true; ds.textContent = 'Confirmar descarte'; return; } ds.disabled = true; salvar(d.id, {status: 'descartado', decididoEm: new Date().toISOString()}); };
+    b.append(ok, aj, ds); c.append(b, ta); const b2 = el('div', 'btns'); b2.append(env); c.append(b2);
+  }
+
+  function cartaoVideo(d) {
+    const c = el('div', 'item vid');
+    const h = el('div', 'head'); h.append(el('span', 'tag', (tipoTxt[d.tipo] || 'Vídeo') + ' · pronto para aprovar'));
+    c.append(h, el('h3', null, d.titulo || ''));
+    const pub = Array.isArray(d.publicar) ? d.publicar : [];
+    if (pub.length) {
+      const g = el('div', 'players');
+      pub.forEach((p) => {
+        const w = el('div', 'player');
+        if (okUrl(p.previewUrl)) { const v = el('video'); v.controls = true; v.preload = 'metadata'; v.playsInline = true; v.src = p.previewUrl; w.append(v); }
+        else w.append(el('p', 'pk', 'Prévia indisponível'));
+        w.append(el('p', 'pt', p.titulo || ''), el('p', 'pk', p.tipo === 'longo' ? 'Vídeo longo' : 'Short'));
+        g.append(w);
+      });
+      c.append(g);
     }
-    if (d.criadoEm) c.append(el('p', 'note', 'Criado em ' + fmtData(d.criadoEm)));
+    textoDetalhes(c, 'Descrição, tags e detalhes', d.pacote || pub.map((p) => p.titulo + '\n\n' + (p.descricao || '') + '\n\nTags: ' + (p.tags || []).join(', ')).join('\n\n———\n\n'));
+    const wh = el('div', 'when'); wh.append(document.createTextNode('Publicar em (horário de Manaus):'));
+    const inp = el('input'); inp.type = 'datetime-local'; inp.id = 'quando-' + d.id; inp.value = paraInput(sugestao(d)); wh.append(inp);
+    if (pub.some((p) => p.tipo === 'longo') && pub.length > 1) wh.append(el('span', null, 'O Short sai 1 hora depois.'));
+    c.append(wh);
+    rodape(c, d);
+    botoesAjuste(c, d, 'Aprovar publicação', () => {
+      const t = new Date(inp.value);
+      if (isNaN(t) || t - Date.now() < 15 * 60e3) { erro('Escolha um horário pelo menos 15 minutos no futuro.'); return; }
+      salvar(d.id, {status: 'video_aprovado', agendarPara: t.toISOString(), decididoEm: new Date().toISOString(), decididoPor: 'naka'});
+    });
     return c;
   }
 
-  let status = [];
-  const haMin = (iso) => { const m = Math.round((Date.now() - new Date(iso)) / 60e3); return isNaN(m) ? '' : m < 1 ? 'agora' : m < 60 ? 'há ' + m + ' min' : 'há ' + Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
+  function cartaoRoteiro(d) {
+    const c = el('div', 'item wait');
+    const h = el('div', 'head'); h.append(el('span', 'tag', (tipoTxt[d.tipo] || 'Roteiro') + ' · roteiro'));
+    const base = new Date(d.desde || d.criadoEm); const fim = new Date(base.getTime() + 4 * 3600e3); const falta = fim - Date.now();
+    if (!isNaN(base)) h.append(el('span', 'due', falta > 0 ? 'segue sozinho em ' + (Math.floor(falta / 3600e3) ? Math.floor(falta / 3600e3) + ' h ' : '') + Math.round(falta % 3600e3 / 60e3) + ' min' : 'prazo vencido: entra na próxima rodada'));
+    c.append(h, el('h3', null, d.titulo || ''));
+    if (d.gancho) c.append(el('p', 'hook', d.gancho));
+    textoDetalhes(c, 'Ler roteiro' + (d.palavras ? ' (' + d.palavras + ' palavras)' : ''), d.roteiro);
+    textoDetalhes(c, 'Fontes', d.fontes);
+    rodape(c, d);
+    botoesAjuste(c, d, 'Aprovar', () => salvar(d.id, {status: 'aprovado', decididoEm: new Date().toISOString(), decididoPor: 'naka'}));
+    return c;
+  }
+
+  function cartaoSimples(d, cls, linha) {
+    const c = el('div', 'item' + (cls ? ' ' + cls : ''));
+    const h = el('div', 'head'); h.append(el('span', 'tag', (tipoTxt[d.tipo] || 'Item') + (linha ? ' · ' + linha : '')));
+    c.append(h, el('h3', null, d.titulo || ''));
+    const links = [[d.link, 'Abrir no YouTube'], [d.linkShort, 'Abrir o Short']];
+    links.forEach(([u, t]) => { if (okUrl(u)) { const a = el('a', null, t); a.href = u; a.target = '_blank'; a.rel = 'noopener'; const p = el('p', 'hook'); p.append(a); c.append(p); } });
+    rodape(c, d);
+    return c;
+  }
+
   function cartaoAgora(st) {
-    const c = el('div', 'now');
-    const velho = Date.now() - new Date(st.atualizadoEm) > 3 * 3600e3;
-    if (velho) c.classList.add('stale');
-    const h = el('div', 'head');
-    h.append(el('span', 'tag', (tipoTxt[st.tipo] || 'Produção') + ' · ' + (st.tarefa || 'Produção')), el('span', 'due ok', 'atualizado ' + haMin(st.atualizadoEm)));
+    const c = el('div', 'now'); if (Date.now() - new Date(st.atualizadoEm) > 3 * 3600e3) c.classList.add('stale');
+    const h = el('div', 'head'); h.append(el('span', 'tag', (tipoTxt[st.tipo] || 'Produção') + ' · ' + (st.tarefa || 'Produção')), el('span', 'due ok', 'atualizado ' + haMin(st.atualizadoEm)));
     c.append(h, el('h3', null, st.titulo || ''));
-    const passos = Array.isArray(st.passos) ? st.passos : [];
-    const cur = +st.etapaAtual || 0;
-    const sw = el('div', 'steps');
-    passos.forEach((nome, i) => { const s1 = el('div', 'step' + (i < cur ? ' done' : i === cur ? ' cur' : '')); s1.append(el('i'), document.createTextNode(String(nome))); sw.append(s1); });
+    const passos = Array.isArray(st.passos) ? st.passos : []; const cur = +st.etapaAtual || 0; const sw = el('div', 'steps');
+    passos.forEach((n, i) => { const s1 = el('div', 'step' + (i < cur ? ' done' : i === cur ? ' cur' : '')); s1.append(el('i'), document.createTextNode(String(n))); sw.append(s1); });
     c.append(sw);
     const ini = new Date(st.inicioEtapa), fim = new Date(st.previsaoEtapa);
     if (!isNaN(ini) && !isNaN(fim) && fim > ini) {
       const pct = Math.max(0.02, Math.min(0.98, (Date.now() - ini) / (fim - ini)));
-      const bar = el('div', 'bar'); const fill = el('div'); fill.style.width = (pct * 100).toFixed(0) + '%'; bar.append(fill); c.append(bar);
-      const m = el('div', 'meta'); const l = el('span'); l.append(el('b', null, (passos[cur] || 'Etapa')), document.createTextNode(' · ' + (st.detalhe || '')));
-      const r = el('span'); r.append(document.createTextNode('previsão '), el('b', null, fim.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})));
-      m.append(l, r); c.append(m);
+      const bar = el('div', 'bar'); const f = el('div'); f.style.width = (pct * 100).toFixed(0) + '%'; bar.append(f); c.append(bar);
+      const m = el('div', 'meta'); const l = el('span'); l.append(el('b', null, passos[cur] || 'Etapa'), document.createTextNode(' · ' + (st.detalhe || '')));
+      const r = el('span'); r.append(document.createTextNode('previsão '), el('b', null, fim.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}))); m.append(l, r); c.append(m);
     } else if (st.detalhe) c.append(el('p', 'note', st.detalhe));
-    if (velho) c.append(el('p', 'note', 'Sem atualização há mais de 3 horas. Se travou, a tarefa devolve o roteiro para a fila.'));
     return c;
   }
+
+  const put = (id, arr, vazio) => $(id).replaceChildren(...(arr.length ? arr : [el('div', 'empty', vazio)]));
   function render() {
-    const ativos = status.filter((x) => x.ativo);
-    const lA = document.getElementById('lAgora');
-    lA.replaceChildren(...(ativos.length ? ativos.map(cartaoAgora) : [el('div', 'empty', 'Nada rodando agora. A próxima conferência da fila acontece no começo da próxima hora.')]));
-    const espera = docs.filter((d) => ETAPA[d.status]);
-    const prod = docs.filter((d) => ['aprovado', 'em_producao', 'video_aprovado', 'agendado', 'ajuste'].includes(d.status));
-    const fim = docs.filter((d) => ['publicado', 'descartado'].includes(d.status)).slice(0, 20);
-    espera.sort((a, b) => (prazo(a) || 0) - (prazo(b) || 0));
-    document.getElementById('nEspera').textContent = espera.length;
-    document.getElementById('nProd').textContent = prod.length;
-    document.getElementById('nPub').textContent = docs.filter((d) => d.status === 'publicado').length;
-    const put = (id, arr, vazio) => { const l = document.getElementById(id); l.replaceChildren(...(arr.length ? arr.map(cartao) : [el('div', 'empty', vazio)])); };
-    put('lEspera', espera, 'Nada esperando você agora. Novos roteiros chegam na próxima rodada.');
-    put('lProd', prod, 'Nada em produção.');
-    put('lFim', fim, 'Nada publicado por aqui ainda.');
+    const by = (s) => docs.filter((d) => s.includes(d.status));
+    const vids = by(['video_pronto']), rots = by(['pendente']);
+    const fila = by(['aprovado', 'ajuste', 'em_producao', 'video_aprovado']).sort((a, b) => String(a.decididoEm || a.criadoEm || '').localeCompare(String(b.decididoEm || b.criadoEm || '')));
+    const ag = by(['agendado']).sort((a, b) => String(a.publicarEm).localeCompare(String(b.publicarEm)));
+    const pub = by(['publicado']).sort((a, b) => String(b.publicarEm).localeCompare(String(a.publicarEm)));
+    $('cRot').textContent = rots.length; $('cVid').textContent = vids.length; $('cAg').textContent = ag.length; $('cPub').textContent = pub.length;
+    $('bVid').hidden = !vids.length; $('bVid').textContent = vids.length; $('bRot').hidden = !rots.length; $('bRot').textContent = rots.length;
+    put('lVid', vids.map(cartaoVideo), 'Nenhum vídeo esperando aprovação agora.');
+    put('lRot', rots.map(cartaoRoteiro), 'Nenhum roteiro esperando. Novos chegam a cada 2 horas.');
+    put('lAgora', status.filter((s) => s.ativo).map(cartaoAgora), 'Nada rodando agora. A próxima conferência é no começo da próxima hora.');
+    const rot = {aprovado: 'roteiro aprovado', ajuste: 'ajuste pedido', em_producao: 'produzindo', video_aprovado: 'aprovado, agendando no YouTube'};
+    put('lFila', fila.map((d) => cartaoSimples(d, '', rot[d.status])), 'Fila vazia.');
+    const lAg = $('lAg'); lAg.replaceChildren();
+    if (!ag.length) lAg.append(el('div', 'empty', 'Nada agendado.'));
+    let dia = '';
+    ag.forEach((d) => { const k = fmt(d.publicarEm, {weekday: 'long', day: '2-digit', month: 'long'}); if (k !== dia) { dia = k; lAg.append(el('div', 'day', k)); }
+      lAg.append(cartaoSimples(d, 'sch', 'vai ao ar às ' + fmt(d.publicarEm, {hour: '2-digit', minute: '2-digit'}))); });
+    put('lPub', pub.map((d) => cartaoSimples(d, '', 'publicado ' + fmt(d.publicarEm))), 'Nada publicado por aqui ainda.');
+    put('lDesc', by(['descartado']).map((d) => cartaoSimples(d, '', 'descartado')), 'Nada descartado.');
   }
+
+  document.querySelectorAll('.tabs [data-tab]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs [data-tab]').forEach((x) => { const on = x === b; x.setAttribute('aria-selected', on); $(x.dataset.tab).hidden = !on; });
+    try { localStorage.setItem('bl-aba', b.dataset.tab); } catch (e) {}
+  }));
+  try { const a = localStorage.getItem('bl-aba'); const b = a && document.querySelector('.tabs [data-tab="' + a + '"]'); if (b) b.click(); } catch (e) {}
 
   async function carregar() {
     const [f, st] = await Promise.all([sb.from('fila').select('id,data'), sb.from('status').select('id,data')]);
-    if (f.error) { const x = document.getElementById('erro'); x.hidden = false; x.textContent = 'Não foi possível carregar a fila: ' + f.error.message; return; }
-    document.getElementById('erro').hidden = true;
+    if (f.error) { erro('Não foi possível carregar a fila: ' + f.error.message); return; }
+    erro('');
     docs = (f.data || []).map((r) => ({id: r.id, ...r.data})).sort((a, b) => String(b.criadoEm || '').localeCompare(String(a.criadoEm || '')));
     status = (st.data || []).map((r) => ({id: r.id, ...r.data}));
+    const ativo = document.activeElement; if (ativo && (ativo.tagName === 'TEXTAREA' || ativo.tagName === 'INPUT' || ativo.tagName === 'VIDEO')) return;
+    if ([...document.querySelectorAll('video')].some((v) => !v.paused)) return;
     render();
   }
+  let ligado = false;
   async function iniciar() {
+    if (veioRecuperar || !$('novaSenha').hidden) { $('login').hidden = true; $('app').hidden = true; $('novaSenha').hidden = false; return; }
     const {data: {session}} = await sb.auth.getSession();
-    const login = document.getElementById('login'), app = document.getElementById('app');
-    if (veioRecuperar || !document.getElementById('novaSenha').hidden) { document.getElementById('login').hidden = true; document.getElementById('app').hidden = true; document.getElementById('novaSenha').hidden = false; return; }
-    if (!session) { login.hidden = false; app.hidden = true; return; }
-    login.hidden = true; app.hidden = false; podeEscrever = true;
+    if (!session) { $('login').hidden = false; $('app').hidden = true; return; }
+    $('login').hidden = true; $('app').hidden = false;
     await carregar();
-    setInterval(carregar, 30e3);
-    setInterval(render, 60e3);
+    if (!ligado) { ligado = true; setInterval(carregar, 30e3); }
   }
-  const lmsg = (t) => { const m = document.getElementById('lmsg'); m.hidden = false; m.textContent = t; };
-  try { const e0 = localStorage.getItem('bl-email'); if (e0) document.getElementById('email').value = e0; } catch (e) {}
-  document.getElementById('fLogin').addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    const email = document.getElementById('email').value.trim(), password = document.getElementById('senha').value;
+  const lmsg = (t) => { const m = $('lmsg'); m.hidden = false; m.textContent = t; };
+  try { const e0 = localStorage.getItem('bl-email'); if (e0) $('email').value = e0; } catch (e) {}
+  $('fLogin').addEventListener('submit', async (ev) => {
+    ev.preventDefault(); const email = $('email').value.trim(), password = $('senha').value;
     try { localStorage.setItem('bl-email', email); } catch (e) {}
     const {error} = await sb.auth.signInWithPassword({email, password});
-    if (error) { lmsg('E-mail ou senha incorretos. Se ainda não definiu a senha, use o botão abaixo.'); return; }
+    if (error) { lmsg('E-mail ou senha incorretos.'); return; }
     iniciar();
   });
-  document.getElementById('criar').addEventListener('click', async () => {
-    const email = document.getElementById('email').value.trim();
-    if (!email) { lmsg('Digite seu e-mail primeiro.'); document.getElementById('email').focus(); return; }
-    try { localStorage.setItem('bl-email', email); } catch (e) {}
+  $('criar').addEventListener('click', async () => {
+    const email = $('email').value.trim(); if (!email) { lmsg('Digite seu e-mail primeiro.'); return; }
     const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
-    lmsg(error ? 'Erro: ' + error.message : 'Link enviado. Abra o e-mail, toque no link e defina a senha na página que abrir. Depois volte aqui e entre.');
+    lmsg(error ? 'Erro: ' + error.message : 'Link enviado para o e-mail.');
   });
-  document.getElementById('fSenha').addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    const m = document.getElementById('smsg');
-    const {error} = await sb.auth.updateUser({password: document.getElementById('senha1').value});
-    m.hidden = false; m.textContent = error ? 'Erro: ' + error.message : 'Senha salva. Agora você já pode entrar pelo app.';
-    if (!error) setTimeout(() => { location.replace(location.origin + location.pathname); }, 1500);
+  $('fSenha').addEventListener('submit', async (ev) => {
+    ev.preventDefault(); const m = $('smsg');
+    const {error} = await sb.auth.updateUser({password: $('senha1').value});
+    m.hidden = false; m.textContent = error ? 'Erro: ' + error.message : 'Senha salva.';
+    if (!error) setTimeout(() => location.replace(location.origin + location.pathname), 1500);
   });
-  document.getElementById('sair').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
-  let recuperando = /type=recovery/.test(location.hash);
-  sb.auth.onAuthStateChange((ev) => {
-    if (ev === 'PASSWORD_RECOVERY' || recuperando) { recuperando = false; document.getElementById('login').hidden = true; document.getElementById('app').hidden = true; document.getElementById('novaSenha').hidden = false; return; }
-    if (ev === 'SIGNED_IN') iniciar();
-  });
+  $('sair').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
+  sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') { $('login').hidden = true; $('app').hidden = true; $('novaSenha').hidden = false; return; } if (ev === 'SIGNED_IN') iniciar(); });
   iniciar();
 }
 </script>
