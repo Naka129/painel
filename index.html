@@ -87,10 +87,25 @@ a{color:var(--red)}
 <main class="band" id="login" hidden>
   <div class="wrap">
     <h2>Entrar</h2>
-    <p class="sub">Digite seu e-mail. Você recebe um código de 6 dígitos para entrar aqui mesmo, sem senha. Depois disso o app fica conectado.</p>
-    <form id="fLogin" class="btns"><input id="email" type="email" required placeholder="seu@email.com" autocomplete="email" style="flex:1;min-width:220px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"><button class="go" type="submit">Enviar código</button></form>
-    <form id="fCodigo" class="btns" hidden style="margin-top:12px"><input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required placeholder="código do e-mail" style="flex:1;min-width:160px;font:inherit;font-size:20px;letter-spacing:4px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"><button class="go" type="submit">Entrar</button></form>
+    <p class="sub">Entre com seu e-mail e senha. O app fica conectado depois disso.</p>
+    <form id="fLogin" style="display:flex;flex-direction:column;gap:10px;max-width:420px">
+      <input id="email" type="email" required placeholder="seu@email.com" autocomplete="email" style="flex:1;min-width:200px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">
+      <input id="senha" type="password" required placeholder="senha" autocomplete="current-password" style="flex:1;min-width:200px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">
+      <button class="go" type="submit">Entrar</button>
+    </form>
+    <p class="note"><button id="criar" type="button">Primeira vez ou esqueceu a senha? Receber link para definir a senha</button></p>
     <p class="note" id="lmsg" hidden></p>
+  </div>
+</main>
+<main class="band" id="novaSenha" hidden>
+  <div class="wrap">
+    <h2>Defina sua senha</h2>
+    <p class="sub">Escolha uma senha (mínimo de 8 caracteres). Depois entre com ela no app da tela inicial.</p>
+    <form id="fSenha" style="display:flex;flex-direction:column;gap:10px;max-width:420px">
+      <input id="senha1" type="password" required minlength="8" placeholder="nova senha" autocomplete="new-password" style="flex:1;min-width:200px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">
+      <button class="go" type="submit">Salvar senha</button>
+    </form>
+    <p class="note" id="smsg" hidden></p>
   </div>
 </main>
 <main class="band" id="app" hidden>
@@ -118,6 +133,7 @@ a{color:var(--red)}
   const rotulo = {pendente: 'Roteiro', video_pronto: 'Vídeo pronto', aprovado: 'Roteiro aprovado', em_producao: 'Produzindo', video_aprovado: 'Vídeo aprovado', agendado: 'Agendado', publicado: 'Publicado', descartado: 'Descartado', ajuste: 'Ajuste pedido'};
   const tipoTxt = {longo: 'Vídeo longo', short: 'Short avulso', short_longo: 'Short do longo'};
   const sb = supabase.createClient('https://vgeogdqrnkobwpmxecnu.supabase.co', 'sb_publishable_FwFTW1o35Mlt_tFn8JPrZA_Iu2lGFSY', {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'bl-painel-auth'}});
+  const veioRecuperar = /type=recovery/.test(location.hash);
   let docs = [], podeEscrever = false;
   const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
   const fmtData = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}); };
@@ -239,30 +255,43 @@ a{color:var(--red)}
   async function iniciar() {
     const {data: {session}} = await sb.auth.getSession();
     const login = document.getElementById('login'), app = document.getElementById('app');
+    if (veioRecuperar || !document.getElementById('novaSenha').hidden) { document.getElementById('login').hidden = true; document.getElementById('app').hidden = true; document.getElementById('novaSenha').hidden = false; return; }
     if (!session) { login.hidden = false; app.hidden = true; return; }
     login.hidden = true; app.hidden = false; podeEscrever = true;
     await carregar();
     setInterval(carregar, 30e3);
     setInterval(render, 60e3);
   }
+  const lmsg = (t) => { const m = document.getElementById('lmsg'); m.hidden = false; m.textContent = t; };
+  try { const e0 = localStorage.getItem('bl-email'); if (e0) document.getElementById('email').value = e0; } catch (e) {}
   document.getElementById('fLogin').addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    const email = document.getElementById('email').value.trim(); const msg = document.getElementById('lmsg');
+    const email = document.getElementById('email').value.trim(), password = document.getElementById('senha').value;
     try { localStorage.setItem('bl-email', email); } catch (e) {}
-    const {error} = await sb.auth.signInWithOtp({email, options: {emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true}});
-    msg.hidden = false; msg.textContent = error ? 'Erro: ' + error.message : 'Código enviado. Digite abaixo o número que chegou no e-mail.';
-    if (!error) { document.getElementById('fCodigo').hidden = false; document.getElementById('codigo').focus(); }
-  });
-  document.getElementById('fCodigo').addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    const email = document.getElementById('email').value.trim(); const token = document.getElementById('codigo').value.replace(/\D/g, ''); const msg = document.getElementById('lmsg');
-    const {error} = await sb.auth.verifyOtp({email, token, type: 'email'});
-    if (error) { msg.hidden = false; msg.textContent = 'Código inválido ou vencido. Peça outro.'; return; }
+    const {error} = await sb.auth.signInWithPassword({email, password});
+    if (error) { lmsg('E-mail ou senha incorretos. Se ainda não definiu a senha, use o botão abaixo.'); return; }
     iniciar();
   });
-  try { const e0 = localStorage.getItem('bl-email'); if (e0) document.getElementById('email').value = e0; } catch (e) {}
+  document.getElementById('criar').addEventListener('click', async () => {
+    const email = document.getElementById('email').value.trim();
+    if (!email) { lmsg('Digite seu e-mail primeiro.'); document.getElementById('email').focus(); return; }
+    try { localStorage.setItem('bl-email', email); } catch (e) {}
+    const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+    lmsg(error ? 'Erro: ' + error.message : 'Link enviado. Abra o e-mail, toque no link e defina a senha na página que abrir. Depois volte aqui e entre.');
+  });
+  document.getElementById('fSenha').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const m = document.getElementById('smsg');
+    const {error} = await sb.auth.updateUser({password: document.getElementById('senha1').value});
+    m.hidden = false; m.textContent = error ? 'Erro: ' + error.message : 'Senha salva. Agora você já pode entrar pelo app.';
+    if (!error) setTimeout(() => { location.replace(location.origin + location.pathname); }, 1500);
+  });
   document.getElementById('sair').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
-  sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN') iniciar(); });
+  let recuperando = /type=recovery/.test(location.hash);
+  sb.auth.onAuthStateChange((ev) => {
+    if (ev === 'PASSWORD_RECOVERY' || recuperando) { recuperando = false; document.getElementById('login').hidden = true; document.getElementById('app').hidden = true; document.getElementById('novaSenha').hidden = false; return; }
+    if (ev === 'SIGNED_IN') iniciar();
+  });
   iniciar();
 }
 </script>
