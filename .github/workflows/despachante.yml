@@ -1,0 +1,22 @@
+name: Despachante
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+concurrency: despachante
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/despachante.py
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          FIRE_URL_PRODUCAO: ${{ secrets.FIRE_URL_PRODUCAO }}
+          FIRE_TOKEN_PRODUCAO: ${{ secrets.FIRE_TOKEN_PRODUCAO }}
+          FIRE_URL_PUBLICACAO: ${{ secrets.FIRE_URL_PUBLICACAO }}
+          FIRE_TOKEN_PUBLICACAO: ${{ secrets.FIRE_TOKEN_PUBLICACAO }}
+          FIRE_URL_ROTEIROS: ${{ secrets.FIRE_URL_ROTEIROS }}
+          FIRE_TOKEN_ROTEIROS: ${{ secrets.FIRE_TOKEN_ROTEIROS }}
