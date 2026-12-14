@@ -117,7 +117,7 @@ a{color:var(--red)}
     <p class="err" id="erro" hidden></p>
     <section id="tVid">
       <h2>Vídeos prontos para aprovar</h2>
-      <p class="sub">Assista aqui, ajuste a data e a hora se quiser e aprove. A publicação no YouTube acontece sozinha no horário escolhido.</p>
+      <p class="sub">Assista aqui, ajuste a data e a hora se quiser e aprove. Depois de aprovado, o vídeo fica aqui até ser agendado no YouTube e então passa para a aba Agenda.</p>
       <div class="list" id="lVid"></div>
     </section>
     <section id="tRot" hidden>
@@ -271,15 +271,16 @@ a{color:var(--red)}
   function render() {
     const by = (s) => docs.filter((d) => s.includes(d.status));
     const vids = by(['video_pronto']), rots = by(['pendente']);
-    const fila = by(['aprovado', 'ajuste', 'em_producao', 'video_aprovado']).sort((a, b) => String(a.decididoEm || a.criadoEm || '').localeCompare(String(b.decididoEm || b.criadoEm || '')));
+    const fila = by(['aprovado', 'ajuste', 'em_producao']).sort((a, b) => String(a.decididoEm || a.criadoEm || '').localeCompare(String(b.decididoEm || b.criadoEm || '')));
     const ag = by(['agendado']).sort((a, b) => String(a.publicarEm).localeCompare(String(b.publicarEm)));
     const pub = by(['publicado']).sort((a, b) => String(b.publicarEm).localeCompare(String(a.publicarEm)));
     $('cRot').textContent = rots.length; $('cVid').textContent = vids.length; $('cAg').textContent = ag.length; $('cPub').textContent = pub.length;
     $('bVid').hidden = !vids.length; $('bVid').textContent = vids.length; $('bRot').hidden = !rots.length; $('bRot').textContent = rots.length;
-    put('lVid', vids.map(cartaoVideo), 'Nenhum vídeo esperando aprovação agora.');
+    const aprov = by(['video_aprovado']);
+    put('lVid', vids.map(cartaoVideo).concat(aprov.map((d) => cartaoSimples(d, 'sch', 'aprovado · agendando no YouTube para ' + fmt(d.agendarPara || d.sugestaoHorario)))), 'Nenhum vídeo esperando aprovação agora.');
     put('lRot', rots.map(cartaoRoteiro), 'Nenhum roteiro esperando. Novos chegam a cada 2 horas.');
     put('lAgora', status.filter((s) => s.ativo).map(cartaoAgora), 'Nada rodando agora. A próxima conferência é no começo da próxima hora.');
-    const rot = {aprovado: 'roteiro aprovado', ajuste: 'ajuste pedido', em_producao: 'produzindo', video_aprovado: 'aprovado, agendando no YouTube'};
+    const rot = {aprovado: 'roteiro aprovado', ajuste: 'ajuste pedido', em_producao: 'produzindo'};
     put('lFila', fila.map((d) => cartaoSimples(d, '', rot[d.status])), 'Fila vazia.');
     const lAg = $('lAg'); lAg.replaceChildren();
     if (!ag.length) lAg.append(el('div', 'empty', 'Nada agendado.'));
