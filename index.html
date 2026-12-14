@@ -87,8 +87,9 @@ a{color:var(--red)}
 <main class="band" id="login" hidden>
   <div class="wrap">
     <h2>Entrar</h2>
-    <p class="sub">Digite seu e-mail. Você recebe um link para entrar, sem senha.</p>
-    <form id="fLogin" class="btns"><input id="email" type="email" required placeholder="seu@email.com" autocomplete="email" style="flex:1;min-width:220px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"><button class="go" type="submit">Enviar link</button></form>
+    <p class="sub">Digite seu e-mail. Você recebe um código de 6 dígitos para entrar aqui mesmo, sem senha. Depois disso o app fica conectado.</p>
+    <form id="fLogin" class="btns"><input id="email" type="email" required placeholder="seu@email.com" autocomplete="email" style="flex:1;min-width:220px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"><button class="go" type="submit">Enviar código</button></form>
+    <form id="fCodigo" class="btns" hidden style="margin-top:12px"><input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required placeholder="código do e-mail" style="flex:1;min-width:160px;font:inherit;font-size:20px;letter-spacing:4px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"><button class="go" type="submit">Entrar</button></form>
     <p class="note" id="lmsg" hidden></p>
   </div>
 </main>
@@ -116,7 +117,7 @@ a{color:var(--red)}
   const ETAPA = {pendente: 'roteiro', video_pronto: 'video'};
   const rotulo = {pendente: 'Roteiro', video_pronto: 'Vídeo pronto', aprovado: 'Roteiro aprovado', em_producao: 'Produzindo', video_aprovado: 'Vídeo aprovado', agendado: 'Agendado', publicado: 'Publicado', descartado: 'Descartado', ajuste: 'Ajuste pedido'};
   const tipoTxt = {longo: 'Vídeo longo', short: 'Short avulso', short_longo: 'Short do longo'};
-  const sb = supabase.createClient('https://vgeogdqrnkobwpmxecnu.supabase.co', 'sb_publishable_FwFTW1o35Mlt_tFn8JPrZA_Iu2lGFSY');
+  const sb = supabase.createClient('https://vgeogdqrnkobwpmxecnu.supabase.co', 'sb_publishable_FwFTW1o35Mlt_tFn8JPrZA_Iu2lGFSY', {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'bl-painel-auth'}});
   let docs = [], podeEscrever = false;
   const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
   const fmtData = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}); };
@@ -247,9 +248,19 @@ a{color:var(--red)}
   document.getElementById('fLogin').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const email = document.getElementById('email').value.trim(); const msg = document.getElementById('lmsg');
+    try { localStorage.setItem('bl-email', email); } catch (e) {}
     const {error} = await sb.auth.signInWithOtp({email, options: {emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true}});
-    msg.hidden = false; msg.textContent = error ? 'Erro: ' + error.message : 'Link enviado. Abra o e-mail neste aparelho e toque no link.';
+    msg.hidden = false; msg.textContent = error ? 'Erro: ' + error.message : 'Código enviado. Digite abaixo o número que chegou no e-mail.';
+    if (!error) { document.getElementById('fCodigo').hidden = false; document.getElementById('codigo').focus(); }
   });
+  document.getElementById('fCodigo').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const email = document.getElementById('email').value.trim(); const token = document.getElementById('codigo').value.replace(/\D/g, ''); const msg = document.getElementById('lmsg');
+    const {error} = await sb.auth.verifyOtp({email, token, type: 'email'});
+    if (error) { msg.hidden = false; msg.textContent = 'Código inválido ou vencido. Peça outro.'; return; }
+    iniciar();
+  });
+  try { const e0 = localStorage.getItem('bl-email'); if (e0) document.getElementById('email').value = e0; } catch (e) {}
   document.getElementById('sair').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
   sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN') iniciar(); });
   iniciar();
