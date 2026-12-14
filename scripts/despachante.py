@@ -48,13 +48,14 @@ if aprov or pend_preview:
 # 2) Produção: nada em produção e há roteiro aprovado (ou pendente há mais de 4 h)?
 em_prod = [d for d in fila if d.get('status') == 'em_producao' and recente(d, 'inicioProducao', 20 * 60)] or \
           [s for s in status.values() if s.get('ativo') and recente(s, 'atualizadoEm', 3 * 60)]
-prontos = [d for d in fila if d.get('status') == 'aprovado' or (d.get('status') == 'pendente' and not recente(d, 'desde', 240) and not recente(d, 'criadoEm', 240))]
+prontos = [d for d in fila if d.get('status') == 'aprovado' or (d.get('status') == 'pendente' and not recente(d, 'desde', 1440) and not recente(d, 'criadoEm', 1440))]
 if not em_prod and prontos:
     mudou |= disparar('PRODUCAO', f'{len(prontos)} roteiro(s) prontos para produzir')
 # 3) Roteiros: fila abaixo do estoque (3 longos + 4 Shorts em aberto) ou ajuste pedido?
 abertos = [d for d in fila if d.get('status') in ('pendente', 'aprovado', 'ajuste')]
 longos = sum(1 for d in abertos if d.get('tipo') == 'longo'); shorts = sum(1 for d in abertos if d.get('tipo') == 'short')
-if longos < 3 or shorts < 4 or any(d.get('status') == 'ajuste' for d in fila):
+pend = sum(1 for d in fila if d.get('status') == 'pendente')
+if pend < 10 or any(d.get('status') == 'ajuste' for d in fila):
     mudou |= disparar('ROTEIROS', f'estoque {longos} longos / {shorts} Shorts')
 
 desp['conferidoEm'] = AGORA.isoformat()

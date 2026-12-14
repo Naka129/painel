@@ -122,7 +122,7 @@ a{color:var(--red)}
     </section>
     <section id="tRot" hidden>
       <h2>Roteiros para aprovar</h2>
-      <p class="sub">Se você não responder, a produção segue com o roteiro depois de 4 horas.</p>
+      <p class="sub">Se você não responder em 24 horas, o roteiro entra na produção. A fila para de crescer quando chega a 10 roteiros esperando você.</p>
       <div class="list" id="lRot"></div>
     </section>
     <section id="tProd" hidden>
@@ -229,7 +229,7 @@ a{color:var(--red)}
   function cartaoRoteiro(d) {
     const c = el('div', 'item wait');
     const h = el('div', 'head'); h.append(el('span', 'tag', (tipoTxt[d.tipo] || 'Roteiro') + ' · roteiro'));
-    const base = new Date(d.desde || d.criadoEm); const fim = new Date(base.getTime() + 4 * 3600e3); const falta = fim - Date.now();
+    const base = new Date(d.desde || d.criadoEm); const fim = new Date(base.getTime() + 24 * 3600e3); const falta = fim - Date.now();
     if (!isNaN(base)) h.append(el('span', 'due', falta > 0 ? 'segue sozinho em ' + (Math.floor(falta / 3600e3) ? Math.floor(falta / 3600e3) + ' h ' : '') + Math.round(falta % 3600e3 / 60e3) + ' min' : 'prazo vencido: entra na próxima rodada'));
     c.append(h, el('h3', null, d.titulo || ''));
     if (d.gancho) c.append(el('p', 'hook', d.gancho));
@@ -278,7 +278,7 @@ a{color:var(--red)}
     $('bVid').hidden = !vids.length; $('bVid').textContent = vids.length; $('bRot').hidden = !rots.length; $('bRot').textContent = rots.length;
     const aprov = by(['video_aprovado']);
     put('lVid', vids.map(cartaoVideo).concat(aprov.map((d) => cartaoSimples(d, 'sch', 'aprovado · agendando no YouTube para ' + fmt(d.agendarPara || d.sugestaoHorario)))), 'Nenhum vídeo esperando aprovação agora.');
-    put('lRot', rots.map(cartaoRoteiro), 'Nenhum roteiro esperando. Novos chegam a cada 2 horas.');
+    put('lRot', rots.map(cartaoRoteiro), 'Nenhum roteiro esperando. Novos chegam a cada 2 horas, até 10.');
     put('lAgora', status.filter((s) => s.ativo).map(cartaoAgora), 'Nada rodando agora. A próxima conferência é no começo da próxima hora.');
     const rot = {aprovado: 'roteiro aprovado', ajuste: 'ajuste pedido', em_producao: 'produzindo'};
     put('lFila', fila.map((d) => cartaoSimples(d, '', rot[d.status])), 'Fila vazia.');
