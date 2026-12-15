@@ -276,8 +276,10 @@ a{color:var(--red)}
     const by = (s) => docs.filter((d) => s.includes(d.status));
     const vids = by(['video_pronto']), rots = by(['ideia', 'pendente', 'ajuste']), esperando = by(['ideia', 'pendente']);
     const fila = by(['aprovado', 'em_producao']).sort((a, b) => String(a.decididoEm || a.criadoEm || '').localeCompare(String(b.decididoEm || b.criadoEm || '')));
-    const ag = by(['agendado']).sort((a, b) => String(a.publicarEm).localeCompare(String(b.publicarEm)));
-    const pub = by(['publicado']).sort((a, b) => String(b.publicarEm).localeCompare(String(a.publicarEm)));
+    // agendado cujo horário já passou = publicado (o YouTube publica sozinho no horário)
+    const jaFoi = (d) => d.status === 'publicado' || (d.status === 'agendado' && new Date(d.publicarEm) <= Date.now());
+    const ag = by(['agendado']).filter((d) => !jaFoi(d)).sort((a, b) => String(a.publicarEm).localeCompare(String(b.publicarEm)));
+    const pub = docs.filter(jaFoi).sort((a, b) => String(b.publicarEm).localeCompare(String(a.publicarEm)));
     $('cRot').textContent = esperando.length; $('cProd').textContent = fila.length; $('cVid').textContent = vids.length; $('cAg').textContent = ag.length; $('cPub').textContent = pub.length;
     $('bVid').hidden = !vids.length; $('bVid').textContent = vids.length; $('bRot').hidden = !esperando.length; $('bRot').textContent = esperando.length;
     const aprov = by(['video_aprovado']);
@@ -292,7 +294,7 @@ a{color:var(--red)}
     if (!ag.length) lAg.append(el('div', 'empty', 'Nada agendado.'));
     let dia = '';
     ag.forEach((d) => { const k = fmt(d.publicarEm, {weekday: 'long', day: '2-digit', month: 'long'}); if (k !== dia) { dia = k; lAg.append(el('div', 'day', k)); }
-      lAg.append(cartaoSimples(d, 'sch', 'vai ao ar às ' + fmt(d.publicarEm, {hour: '2-digit', minute: '2-digit'}))); });
+      lAg.append(cartaoSimples(d, 'sch', 'vai ao ar às ' + fmt(d.publicarEm, {hour: '2-digit', minute: '2-digit'}) + (d.linkShort ? ' · Short 1 h depois' : ''))); });
     put('lPub', pub.map((d) => cartaoSimples(d, '', 'publicado ' + fmt(d.publicarEm))), 'Nada publicado por aqui ainda.');
     put('lDesc', by(['descartado']).map((d) => cartaoSimples(d, '', 'descartado')), 'Nada descartado.');
   }
