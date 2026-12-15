@@ -80,7 +80,8 @@ a{color:var(--red)}
 <header class="top band"><div class="wrap">
   <h1>Aprovações do canal</h1>
   <div class="count">
-    <div><b id="cRot">—</b><span>roteiros p/ aprovar</span></div>
+    <div><b id="cRot">—</b><span>ideias p/ aprovar</span></div>
+    <div><b id="cProd">—</b><span>na produção</span></div>
     <div><b id="cVid">—</b><span>vídeos p/ aprovar</span></div>
     <div><b id="cAg">—</b><span>agendados</span></div>
     <div><b id="cPub">—</b><span>publicados</span></div>
@@ -108,7 +109,7 @@ a{color:var(--red)}
 <div id="app" hidden>
   <nav class="tabs band"><div class="wrap" role="tablist">
     <button role="tab" data-tab="tVid" aria-selected="true">Vídeos prontos<i id="bVid" hidden></i></button>
-    <button role="tab" data-tab="tRot" aria-selected="false">Roteiros<i id="bRot" hidden></i></button>
+    <button role="tab" data-tab="tRot" aria-selected="false">Ideias<i id="bRot" hidden></i></button>
     <button role="tab" data-tab="tProd" aria-selected="false">Produção</button>
     <button role="tab" data-tab="tAg" aria-selected="false">Agenda</button>
     <button role="tab" data-tab="tHist" aria-selected="false">Histórico</button>
@@ -121,16 +122,17 @@ a{color:var(--red)}
       <div class="list" id="lVid"></div>
     </section>
     <section id="tRot" hidden>
-      <h2>Roteiros para aprovar</h2>
-      <p class="sub">Se você não responder em 24 horas, o roteiro entra na produção. A fila para de crescer quando chega a 10 roteiros esperando você.</p>
+      <h2>Ideias para aprovar</h2>
+      <p class="sub">Aprovar uma ideia acorda a produção na hora: o roteiro completo é escrito e o vídeo é feito. Nada anda sem o seu clique.</p>
+      <p class="note" id="cota"></p>
       <div class="list" id="lRot"></div>
     </section>
     <section id="tProd" hidden>
       <h2>Rodando agora</h2>
-      <p class="sub">A produção confere a fila de hora em hora e os roteiros são repostos a cada 2 horas, na nuvem.</p>
+      <p class="sub">A produção começa sozinha quando você aprova uma ideia, uma de cada vez, na nuvem.</p>
       <div class="list" id="lAgora"></div>
       <h2>Na fila de produção</h2>
-      <p class="sub">Roteiros aprovados esperando a vez, em ordem.</p>
+      <p class="sub">Ideias aprovadas esperando a vez, em ordem.</p>
       <div class="list" id="lFila"></div>
     </section>
     <section id="tAg" hidden>
@@ -226,17 +228,19 @@ a{color:var(--red)}
     return c;
   }
 
-  function cartaoRoteiro(d) {
+  function cartaoIdeia(d) {
     const c = el('div', 'item wait');
-    const h = el('div', 'head'); h.append(el('span', 'tag', (tipoTxt[d.tipo] || 'Roteiro') + ' · roteiro'));
-    const base = new Date(d.desde || d.criadoEm); const fim = new Date(base.getTime() + 24 * 3600e3); const falta = fim - Date.now();
-    if (!isNaN(base)) h.append(el('span', 'due', falta > 0 ? 'segue sozinho em ' + (Math.floor(falta / 3600e3) ? Math.floor(falta / 3600e3) + ' h ' : '') + Math.round(falta % 3600e3 / 60e3) + ' min' : 'prazo vencido: entra na próxima rodada'));
+    const h = el('div', 'head');
+    h.append(el('span', 'tag', (tipoTxt[d.tipo] || 'Ideia') + (d.roteiro ? ' · roteiro já escrito' : ' · ideia') + (d.molde ? ' · molde ' + d.molde : '')));
+    const base = new Date(d.desde || d.criadoEm); if (!isNaN(base)) h.append(el('span', 'due ok', 'chegou ' + haMin(base.toISOString())));
     c.append(h, el('h3', null, d.titulo || ''));
     if (d.gancho) c.append(el('p', 'hook', d.gancho));
+    textoDetalhes(c, 'Por que deve funcionar', d.porque);
     textoDetalhes(c, 'Ler roteiro' + (d.palavras ? ' (' + d.palavras + ' palavras)' : ''), d.roteiro);
     textoDetalhes(c, 'Fontes', d.fontes);
     rodape(c, d);
-    botoesAjuste(c, d, 'Aprovar', () => salvar(d.id, {status: 'aprovado', decididoEm: new Date().toISOString(), decididoPor: 'naka'}));
+    if (d.status === 'ajuste') { c.append(el('p', 'note', 'Ajuste enviado. Claude está refazendo esta ideia.')); return c; }
+    botoesAjuste(c, d, 'Aprovar ideia', () => salvar(d.id, {status: 'aprovado', decididoEm: new Date().toISOString(), decididoPor: 'naka'}));
     return c;
   }
 
@@ -270,17 +274,19 @@ a{color:var(--red)}
   const put = (id, arr, vazio) => $(id).replaceChildren(...(arr.length ? arr : [el('div', 'empty', vazio)]));
   function render() {
     const by = (s) => docs.filter((d) => s.includes(d.status));
-    const vids = by(['video_pronto']), rots = by(['pendente']);
-    const fila = by(['aprovado', 'ajuste', 'em_producao']).sort((a, b) => String(a.decididoEm || a.criadoEm || '').localeCompare(String(b.decididoEm || b.criadoEm || '')));
+    const vids = by(['video_pronto']), rots = by(['ideia', 'pendente', 'ajuste']), esperando = by(['ideia', 'pendente']);
+    const fila = by(['aprovado', 'em_producao']).sort((a, b) => String(a.decididoEm || a.criadoEm || '').localeCompare(String(b.decididoEm || b.criadoEm || '')));
     const ag = by(['agendado']).sort((a, b) => String(a.publicarEm).localeCompare(String(b.publicarEm)));
     const pub = by(['publicado']).sort((a, b) => String(b.publicarEm).localeCompare(String(a.publicarEm)));
-    $('cRot').textContent = rots.length; $('cVid').textContent = vids.length; $('cAg').textContent = ag.length; $('cPub').textContent = pub.length;
-    $('bVid').hidden = !vids.length; $('bVid').textContent = vids.length; $('bRot').hidden = !rots.length; $('bRot').textContent = rots.length;
+    $('cRot').textContent = esperando.length; $('cProd').textContent = fila.length; $('cVid').textContent = vids.length; $('cAg').textContent = ag.length; $('cPub').textContent = pub.length;
+    $('bVid').hidden = !vids.length; $('bVid').textContent = vids.length; $('bRot').hidden = !esperando.length; $('bRot').textContent = esperando.length;
     const aprov = by(['video_aprovado']);
     put('lVid', vids.map(cartaoVideo).concat(aprov.map((d) => cartaoSimples(d, 'sch', 'aprovado · agendando no YouTube para ' + fmt(d.agendarPara || d.sugestaoHorario)))), 'Nenhum vídeo esperando aprovação agora.');
-    put('lRot', rots.map(cartaoRoteiro), 'Nenhum roteiro esperando. Novos chegam a cada 2 horas, até 10.');
-    put('lAgora', status.filter((s) => s.ativo).map(cartaoAgora), 'Nada rodando agora. A próxima conferência é no começo da próxima hora.');
-    const rot = {aprovado: 'roteiro aprovado', ajuste: 'ajuste pedido', em_producao: 'produzindo'};
+    put('lRot', rots.map(cartaoIdeia), 'Nenhuma ideia esperando agora.');
+    const espera = by(['aprovado']).length;
+    $('cota').textContent = esperando.length + ' de 10 ideias esperando você · ' + espera + ' aprovada(s) na fila de produção. ' + (espera >= 5 ? 'Com 5 ou mais na fila, Claude não escreve ideias novas até cair para 4.' : 'Novas ideias chegam quando você aprova ou descarta alguma, até 10.');
+    put('lAgora', status.filter((s) => s.ativo).map(cartaoAgora), 'Nada rodando agora. A produção começa quando você aprova uma ideia.');
+    const rot = {aprovado: 'aprovado · esperando a vez', em_producao: 'produzindo'};
     put('lFila', fila.map((d) => cartaoSimples(d, '', rot[d.status])), 'Fila vazia.');
     const lAg = $('lAg'); lAg.replaceChildren();
     if (!ag.length) lAg.append(el('div', 'empty', 'Nada agendado.'));
