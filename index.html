@@ -75,6 +75,15 @@ a{color:var(--red)}
 .meta b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .day{font-size:13px;font-weight:600;color:var(--mute);margin:16px 0 6px;text-transform:capitalize}
 .form{display:flex;flex-direction:column;gap:10px;max-width:420px}
+.avisos{display:flex;flex-direction:column;gap:8px;padding-block:12px 0}
+.aviso{border-radius:10px;padding:12px 14px;font-size:15px;border:1px solid var(--line);border-left:5px solid var(--blue);background:var(--tint);display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.aviso.erro{border-left-color:var(--red);background:light-dark(#fff1ec,#2a1610)}
+.aviso.atencao{border-left-color:#e0a100;background:light-dark(#fff8e6,#261f0d)}
+.aviso p{margin:0;flex:1 1 260px}
+.aviso b{font-weight:600}
+.aviso small{display:block;color:var(--mute);font-size:13px;margin-top:3px}
+.aviso .btns button{min-height:36px;font-size:14px;padding:0 12px}
+.alerta{font-size:14px;color:var(--red);margin:-4px 0 10px}
 </style>
 </head><body>
 <header class="top band"><div class="wrap">
@@ -107,6 +116,7 @@ a{color:var(--red)}
 </div></main>
 
 <div id="app" hidden>
+  <div class="band"><div class="wrap avisos" id="avisos" aria-live="polite"></div></div>
   <nav class="tabs band"><div class="wrap" role="tablist">
     <button role="tab" data-tab="tVid" aria-selected="true">Vídeos prontos<i id="bVid" hidden></i></button>
     <button role="tab" data-tab="tRot" aria-selected="false">Ideias<i id="bRot" hidden></i></button>
@@ -156,6 +166,7 @@ a{color:var(--red)}
   const sb = supabase.createClient('https://vgeogdqrnkobwpmxecnu.supabase.co', 'sb_publishable_FwFTW1o35Mlt_tFn8JPrZA_Iu2lGFSY', {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'bl-painel-auth'}});
   const veioRecuperar = /type=recovery/.test(location.hash);
   const tipoTxt = {longo: 'Vídeo longo', short: 'Short avulso'};
+  const FONTE_NOTIF = 'https://support.google.com/youtube/answer/7389684';
   let docs = [], status = [];
   const $ = (id) => document.getElementById(id);
   const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
@@ -219,6 +230,12 @@ a{color:var(--red)}
     const inp = el('input'); inp.type = 'datetime-local'; inp.id = 'quando-' + d.id; inp.value = paraInput(sugestao(d)); wh.append(inp);
     if (pub.some((p) => p.tipo === 'longo') && pub.length > 1) wh.append(el('span', null, 'O Short sai 1 hora depois.'));
     c.append(wh);
+    const al = el('p', 'alerta'); al.hidden = true; c.append(al);
+    const checa = () => { const t = new Date(inp.value); if (isNaN(t)) { al.hidden = true; return; }
+      const extra = [t.getTime()]; if (pub.some((p) => p.tipo === 'longo') && pub.length > 1) extra.push(t.getTime() + 3600e3);
+      const j = janelaCheia(horarios(d.id).concat(extra));
+      al.hidden = !j; if (j) al.textContent = 'Com este horário, saem ' + j.n + ' vídeos em 24 h (' + fmt(new Date(j.ini).toISOString()) + ' a ' + fmt(new Date(j.fim).toISOString()) + '). O YouTube manda no máximo 3 notificações por canal em 24 h, e mais de 3 publicações em sequência podem pausar as notificações do canal por 24 h.'; };
+    inp.addEventListener('input', checa); checa();
     rodape(c, d);
     botoesAjuste(c, d, 'Aprovar publicação', () => {
       const t = new Date(inp.value);
@@ -271,11 +288,72 @@ a{color:var(--red)}
     return c;
   }
 
+  // ---- avisos e insights (só fatos) ----
+  // horários de publicação (ms) dos agendados/aprovados e dos publicados nas últimas 24 h; o Short do longo conta 1 h depois
+  function horarios(semId) {
+    const out = [];
+    docs.forEach((d) => {
+      if (d.id === semId) return;
+      let t = null;
+      if (d.status === 'agendado' || d.status === 'publicado') t = new Date(d.publicarEm);
+      else if (d.status === 'video_aprovado') t = new Date(d.agendarPara || d.sugestaoHorario);
+      if (!t || isNaN(t) || t < Date.now() - 24 * 3600e3) return;
+      out.push(t.getTime());
+      const temShort = d.linkShort || (Array.isArray(d.publicar) && d.tipo === 'longo' && d.publicar.length > 1);
+      if (d.tipo === 'longo' && temShort) out.push(t.getTime() + 3600e3);
+    });
+    return out;
+  }
+  function janelaCheia(ts) {
+    const v = ts.slice().sort((a, b) => a - b); let melhor = null;
+    for (let i = 0; i < v.length; i++) { let j = i; while (j + 1 < v.length && v[j + 1] - v[i] < 24 * 3600e3) j++;
+      const n = j - i + 1; if (n > 3 && (!melhor || n > melhor.n)) melhor = {n, ini: v[i], fim: v[j]}; }
+    return melhor;
+  }
+  const dur = (ms) => { const m = Math.round(ms / 60e3); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); };
+  function calcularAvisos() {
+    const av = [];
+    const j = janelaCheia(horarios(null));
+    if (j) av.push({id: 'calc-notif-' + j.ini, nivel: 'atencao', texto: 'Vão sair ' + j.n + ' vídeos entre ' + fmt(new Date(j.ini).toISOString()) + ' e ' + fmt(new Date(j.fim).toISOString()) + '. O YouTube manda no máximo 3 notificações de um canal a cada 24 h para cada inscrito, e publicar mais de 3 vídeos em sequência pode fazer o YouTube pausar as notificações do canal por 24 h. Para os próximos, deixe no máximo 3 a cada 24 h.', fonte: FONTE_NOTIF});
+    const vivo = (id) => { const s = status.find((x) => x.id === id); return s && s.atualizadoEm ? Date.now() - new Date(s.atualizadoEm) : Infinity; };
+    docs.filter((d) => d.status === 'em_producao').forEach((d) => {
+      const semSinal = Math.min(vivo(d.id), Date.now() - new Date(d.producaoInicio || 0));
+      if (semSinal > 2 * 3600e3) av.push({id: 'calc-parado-' + d.id, nivel: 'erro', texto: 'A produção de "' + (d.titulo || d.id) + '" está sem sinal há ' + dur(semSinal) + ' (a produção atualiza o painel a cada 30 min, no máximo). A execução parou e não continua sozinha. Causas que fazem isso: limite de uso do Claude ou falha na nuvem.', acao: ['Recomeçar este vídeo', () => salvar(d.id, {status: 'proximo', decididoEm: d.decididoEm || new Date().toISOString()})]});
+    });
+    const esperando = docs.filter((d) => d.status === 'aprovado' || d.status === 'proximo');
+    const rodando = docs.some((d) => d.status === 'em_producao') || status.some((s) => s.ativo && s.id !== 'avisos' && Date.now() - new Date(s.atualizadoEm) < 2 * 3600e3);
+    if (esperando.length && !rodando) {
+      const ult = Math.max(...esperando.map((d) => +new Date(d.decididoEm || d.criadoEm || 0)), ...status.map((s) => +new Date(s.atualizadoEm || 0)));
+      if (Date.now() - ult > 20 * 60e3) {
+        const prim = esperando.slice().sort((a, b) => String(a.decididoEm || '').localeCompare(String(b.decididoEm || '')))[0];
+        av.push({id: 'calc-fila-' + esperando.length, nivel: 'erro', texto: esperando.length + ' vídeo(s) aprovado(s) na fila e nada sendo produzido há ' + dur(Date.now() - ult) + '. A produção não começou sozinha.', acao: ['Começar "' + (prim.titulo || prim.id).slice(0, 40) + '…"', () => salvar(prim.id, {status: 'proximo'})]});
+      }
+    }
+    return av;
+  }
+  const ocultos = () => { try { return JSON.parse(localStorage.getItem('bl-ocultos') || '[]'); } catch (e) { return []; } };
+  function renderAvisos() {
+    const maq = (status.find((s) => s.id === 'avisos') || {}).lista;
+    const todos = calcularAvisos().concat(Array.isArray(maq) ? maq : []);
+    const ord = {erro: 0, atencao: 1, info: 2}; todos.sort((a, b) => (ord[a.nivel] ?? 3) - (ord[b.nivel] ?? 3));
+    const oc = ocultos(); const box = $('avisos'); box.replaceChildren();
+    todos.forEach((a) => {
+      const chave = a.id + '|' + (a.criadoEm || ''); if (a.nivel !== 'erro' && oc.includes(chave)) return;
+      const c = el('div', 'aviso ' + (a.nivel || 'info')); const p = el('p');
+      p.append(el('b', null, a.nivel === 'erro' ? 'Parado: ' : a.nivel === 'atencao' ? 'Atenção: ' : 'Insight: '), document.createTextNode(a.texto || ''));
+      const sm = el('small'); if (a.criadoEm) sm.append(document.createTextNode(haMin(a.criadoEm) + ' ')); if (okUrl(a.fonte)) { const l = el('a', null, 'fonte'); l.href = a.fonte; l.target = '_blank'; l.rel = 'noopener'; sm.append(l); } if (sm.childNodes.length) p.append(sm);
+      c.append(p); const b = el('div', 'btns');
+      if (a.acao) { const x = el('button', 'go', a.acao[0]); x.onclick = () => { x.disabled = true; a.acao[1](); }; b.append(x); }
+      if (a.nivel !== 'erro') { const x = el('button', null, 'Ocultar'); x.onclick = () => { try { localStorage.setItem('bl-ocultos', JSON.stringify(oc.concat(chave).slice(-60))); } catch (e) {} c.remove(); }; b.append(x); }
+      if (b.childNodes.length) c.append(b); box.append(c);
+    });
+  }
+
   const put = (id, arr, vazio) => $(id).replaceChildren(...(arr.length ? arr : [el('div', 'empty', vazio)]));
   function render() {
     const by = (s) => docs.filter((d) => s.includes(d.status));
     const vids = by(['video_pronto']), rots = by(['ideia', 'pendente', 'ajuste']), esperando = by(['ideia', 'pendente']);
-    const fila = by(['aprovado', 'em_producao']).sort((a, b) => String(a.decididoEm || a.criadoEm || '').localeCompare(String(b.decididoEm || b.criadoEm || '')));
+    const fila = by(['aprovado', 'proximo', 'em_producao']).sort((a, b) => String(a.decididoEm || a.criadoEm || '').localeCompare(String(b.decididoEm || b.criadoEm || '')));
     // agendado cujo horário já passou = publicado (o YouTube publica sozinho no horário)
     const jaFoi = (d) => d.status === 'publicado' || (d.status === 'agendado' && new Date(d.publicarEm) <= Date.now());
     const ag = by(['agendado']).filter((d) => !jaFoi(d)).sort((a, b) => String(a.publicarEm).localeCompare(String(b.publicarEm)));
@@ -287,8 +365,8 @@ a{color:var(--red)}
     put('lRot', rots.map(cartaoIdeia), 'Nenhuma ideia esperando agora.');
     const espera = by(['aprovado']).length;
     $('cota').textContent = esperando.length + ' de 10 ideias esperando você · ' + espera + ' aprovada(s) na fila de produção. ' + (espera >= 5 ? 'Com 5 ou mais na fila, Claude não escreve ideias novas até cair para 4.' : 'Novas ideias chegam quando você aprova ou descarta alguma, até 10.');
-    put('lAgora', status.filter((s) => s.ativo).map(cartaoAgora), 'Nada rodando agora. A produção começa quando você aprova uma ideia.');
-    const rot = {aprovado: 'aprovado · esperando a vez', em_producao: 'produzindo'};
+    put('lAgora', status.filter((s) => s.ativo && s.id !== 'avisos' && (!docs.some((d) => d.id === s.id) || docs.some((d) => d.id === s.id && d.status === 'em_producao'))).map(cartaoAgora), 'Nada rodando agora. A produção começa quando você aprova uma ideia.');
+    const rot = {aprovado: 'aprovado · esperando a vez', proximo: 'próximo · começando', em_producao: 'produzindo'};
     put('lFila', fila.map((d) => cartaoSimples(d, '', rot[d.status])), 'Fila vazia.');
     const lAg = $('lAg'); lAg.replaceChildren();
     if (!ag.length) lAg.append(el('div', 'empty', 'Nada agendado.'));
@@ -296,6 +374,7 @@ a{color:var(--red)}
     ag.forEach((d) => { const k = fmt(d.publicarEm, {weekday: 'long', day: '2-digit', month: 'long'}); if (k !== dia) { dia = k; lAg.append(el('div', 'day', k)); }
       lAg.append(cartaoSimples(d, 'sch', 'vai ao ar às ' + fmt(d.publicarEm, {hour: '2-digit', minute: '2-digit'}) + (d.linkShort ? ' · Short 1 h depois' : ''))); });
     put('lPub', pub.map((d) => cartaoSimples(d, '', 'publicado ' + fmt(d.publicarEm))), 'Nada publicado por aqui ainda.');
+    renderAvisos();
     put('lDesc', by(['descartado']).map((d) => cartaoSimples(d, '', 'descartado')), 'Nada descartado.');
   }
 
