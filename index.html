@@ -352,21 +352,24 @@ a{color:var(--red)}
   const put = (id, arr, vazio) => $(id).replaceChildren(...(arr.length ? arr : [el('div', 'empty', vazio)]));
   function render() {
     const by = (s) => docs.filter((d) => s.includes(d.status));
-    const vids = by(['video_pronto']), rots = by(['ideia', 'pendente', 'ajuste']), esperando = by(['ideia', 'pendente']);
-    const fila = by(['aprovado', 'proximo', 'em_producao']).sort((a, b) => String(a.decididoEm || a.criadoEm || '').localeCompare(String(b.decididoEm || b.criadoEm || '')));
+    const temVideo = (d) => Array.isArray(d.publicar) && d.publicar.length > 0;
+    const vids = by(['video_pronto']), rots = by(['ideia', 'pendente', 'ajuste']).filter((d) => !temVideo(d)), esperando = by(['ideia', 'pendente']);
+    const ajVid = by(['ajuste', 'fazendo_ajuste']).filter(temVideo);
+    const fila = by(['aprovado', 'proximo', 'em_producao', 'pausado']).sort((a, b) => String(a.decididoEm || a.criadoEm || '').localeCompare(String(b.decididoEm || b.criadoEm || '')));
     // agendado cujo horário já passou = publicado (o YouTube publica sozinho no horário)
     const jaFoi = (d) => d.status === 'publicado' || (d.status === 'agendado' && new Date(d.publicarEm) <= Date.now());
     const ag = by(['agendado']).filter((d) => !jaFoi(d)).sort((a, b) => String(a.publicarEm).localeCompare(String(b.publicarEm)));
     const pub = docs.filter(jaFoi).sort((a, b) => String(b.publicarEm).localeCompare(String(a.publicarEm)));
     $('cRot').textContent = esperando.length; $('cProd').textContent = fila.length; $('cVid').textContent = vids.length; $('cAg').textContent = ag.length; $('cPub').textContent = pub.length;
-    $('bVid').hidden = !vids.length; $('bVid').textContent = vids.length; $('bRot').hidden = !esperando.length; $('bRot').textContent = esperando.length;
+    $('bVid').hidden = !(vids.length + ajVid.length); $('bVid').textContent = vids.length + ajVid.length; $('bRot').hidden = !esperando.length; $('bRot').textContent = esperando.length;
     const aprov = by(['video_aprovado']);
-    put('lVid', vids.map(cartaoVideo).concat(aprov.map((d) => cartaoSimples(d, 'sch', 'aprovado · agendando no YouTube para ' + fmt(d.agendarPara || d.sugestaoHorario)))), 'Nenhum vídeo esperando aprovação agora.');
+    const cartaoAj = (d) => { const x = cartaoSimples(d, 'sch', d.status === 'fazendo_ajuste' ? 'ajuste em andamento · prioridade máxima · o vídeo novo aparece aqui' : 'ajuste pedido · Claude vai refazer agora (prioridade)'); return x; };
+    put('lVid', ajVid.map(cartaoAj).concat(vids.map(cartaoVideo)).concat(aprov.map((d) => cartaoSimples(d, 'sch', 'aprovado · agendando no YouTube para ' + fmt(d.agendarPara || d.sugestaoHorario)))), 'Nenhum vídeo esperando aprovação agora.');
     put('lRot', rots.map(cartaoIdeia), 'Nenhuma ideia esperando agora.');
     const espera = by(['aprovado']).length;
     $('cota').textContent = esperando.length + ' de 10 ideias esperando você · ' + espera + ' aprovada(s) na fila de produção. ' + (espera >= 5 ? 'Com 5 ou mais na fila, Claude não escreve ideias novas até cair para 4.' : 'Novas ideias chegam quando você aprova ou descarta alguma, até 10.');
-    put('lAgora', status.filter((s) => s.ativo && s.id !== 'avisos' && (!docs.some((d) => d.id === s.id) || docs.some((d) => d.id === s.id && d.status === 'em_producao'))).map(cartaoAgora), 'Nada rodando agora. A produção começa quando você aprova uma ideia.');
-    const rot = {aprovado: 'aprovado · esperando a vez', proximo: 'próximo · começando', em_producao: 'produzindo'};
+    put('lAgora', status.filter((s) => s.ativo && s.id !== 'avisos' && (!docs.some((d) => d.id === s.id) || docs.some((d) => d.id === s.id && ['em_producao', 'fazendo_ajuste'].includes(d.status)))).map(cartaoAgora), 'Nada rodando agora. A produção começa quando você aprova uma ideia.');
+    const rot = {aprovado: 'aprovado · esperando a vez', proximo: 'próximo · começando', em_producao: 'produzindo', pausado: 'pausado · um ajuste tem prioridade; volta sozinho quando o ajuste terminar'};
     put('lFila', fila.map((d) => cartaoSimples(d, '', rot[d.status])), 'Fila vazia.');
     const lAg = $('lAg'); lAg.replaceChildren();
     if (!ag.length) lAg.append(el('div', 'empty', 'Nada agendado.'));
